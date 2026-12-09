@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+
+# Local config & secrets (keep *.example.* tracked)
+.env
+.env.*
+!.env.example
+config.yaml
+
+# Local databases & runtime data
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+data/
+logs/
+*.log
+!sample/**/*.log
+
+# Release artifacts
+*.zip
+*.tar.gz
+*.sha256
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
