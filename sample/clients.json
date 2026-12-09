@@ -1,0 +1,42 @@
+{
+  "acme_dental": {
+    "timezone": "America/New_York",
+    "sources": [
+      {
+        "host": "gw-acme-01",
+        "type": "linux_auth",
+        "rel_path": "acme_dental/auth.log"
+      },
+      {
+        "host": "gw-acme-01",
+        "type": "linux_syslog",
+        "rel_path": "acme_dental/syslog"
+      },
+      {
+        "host": "WS-FIN-01",
+        "type": "windows_json",
+        "rel_path": "acme_dental/security.jsonl"
+      }
+    ]
+  },
+  "northstar_legal": {
+    "timezone": "America/Chicago",
+    "sources": [
+      {
+        "host": "gw-ns-01",
+        "type": "linux_auth",
+        "rel_path": "northstar_legal/auth.log"
+      },
+      {
+        "host": "gw-ns-01",
+        "type": "linux_syslog",
+        "rel_path": "northstar_legal/syslog"
+      },
+      {
+        "host": "DC-NS-01",
+        "type": "windows_json",
+        "rel_path": "northstar_legal/security.jsonl"
+      }
+    ]
+  }
+}

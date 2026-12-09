@@ -1,0 +1,2251 @@
+{
+  "seed": 42,
+  "total_events": 20059,
+  "file_counts": {
+    "acme_dental/auth.log": 3285,
+    "acme_dental/security.jsonl": 3624,
+    "acme_dental/syslog": 3210,
+    "northstar_legal/auth.log": 3074,
+    "northstar_legal/security.jsonl": 3656,
+    "northstar_legal/syslog": 3210
+  },
+  "scenarios": [
+    {
+      "scenario_id": "S01",
+      "ground_truth": "malicious",
+      "category": "ssh_bruteforce_compromise",
+      "client": "acme_dental",
+      "primary_rule": "ssh_bruteforce_then_success",
+      "description": "Known-bad external IP fails SSH 18 times then logs in as backup_svc.",
+      "window_start": "2026-12-02T03:10:00+00:00",
+      "window_end": "2026-12-02T03:14:15+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 481,
+          "ts_utc": "2026-12-02T03:10:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 482,
+          "ts_utc": "2026-12-02T03:10:11+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 483,
+          "ts_utc": "2026-12-02T03:10:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 484,
+          "ts_utc": "2026-12-02T03:10:33+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 485,
+          "ts_utc": "2026-12-02T03:10:44+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 486,
+          "ts_utc": "2026-12-02T03:10:55+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 487,
+          "ts_utc": "2026-12-02T03:11:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 488,
+          "ts_utc": "2026-12-02T03:11:17+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 489,
+          "ts_utc": "2026-12-02T03:11:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 490,
+          "ts_utc": "2026-12-02T03:11:39+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 491,
+          "ts_utc": "2026-12-02T03:11:50+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 492,
+          "ts_utc": "2026-12-02T03:12:01+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 493,
+          "ts_utc": "2026-12-02T03:12:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 494,
+          "ts_utc": "2026-12-02T03:12:23+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 495,
+          "ts_utc": "2026-12-02T03:12:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 496,
+          "ts_utc": "2026-12-02T03:12:45+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 497,
+          "ts_utc": "2026-12-02T03:12:56+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 498,
+          "ts_utc": "2026-12-02T03:13:07+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 499,
+          "ts_utc": "2026-12-02T03:14:15+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_success"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S02",
+      "ground_truth": "malicious",
+      "category": "ssh_bruteforce_compromise",
+      "client": "northstar_legal",
+      "primary_rule": "ssh_bruteforce_then_success",
+      "description": "External credential-stuffing IP fails SSH 12 times then succeeds as deploy.",
+      "window_start": "2026-12-03T02:10:00+00:00",
+      "window_end": "2026-12-03T02:13:30+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 951,
+          "ts_utc": "2026-12-03T02:10:00+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 952,
+          "ts_utc": "2026-12-03T02:10:14+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 953,
+          "ts_utc": "2026-12-03T02:10:28+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 954,
+          "ts_utc": "2026-12-03T02:10:42+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 956,
+          "ts_utc": "2026-12-03T02:10:56+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 957,
+          "ts_utc": "2026-12-03T02:11:10+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 958,
+          "ts_utc": "2026-12-03T02:11:24+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 959,
+          "ts_utc": "2026-12-03T02:11:38+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 960,
+          "ts_utc": "2026-12-03T02:11:52+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 961,
+          "ts_utc": "2026-12-03T02:12:06+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 962,
+          "ts_utc": "2026-12-03T02:12:20+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 963,
+          "ts_utc": "2026-12-03T02:12:34+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 966,
+          "ts_utc": "2026-12-03T02:13:30+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "ssh_login_success"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S03",
+      "ground_truth": "malicious",
+      "category": "rdp_bruteforce_compromise",
+      "client": "acme_dental",
+      "primary_rule": "rdp_bruteforce_then_success",
+      "description": "External IP triggers 10x 4625 RDP failures then succeeds with 4624 LogonType 10.",
+      "window_start": "2026-12-04T04:05:00+00:00",
+      "window_end": "2026-12-04T04:08:10+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1635,
+          "ts_utc": "2026-12-04T04:05:00+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1636,
+          "ts_utc": "2026-12-04T04:05:15+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1637,
+          "ts_utc": "2026-12-04T04:05:30+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1638,
+          "ts_utc": "2026-12-04T04:05:45+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1639,
+          "ts_utc": "2026-12-04T04:06:00+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1640,
+          "ts_utc": "2026-12-04T04:06:15+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1641,
+          "ts_utc": "2026-12-04T04:06:30+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1642,
+          "ts_utc": "2026-12-04T04:06:45+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1643,
+          "ts_utc": "2026-12-04T04:07:00+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1644,
+          "ts_utc": "2026-12-04T04:07:15+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 1645,
+          "ts_utc": "2026-12-04T04:08:10+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_logon_success"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S04",
+      "ground_truth": "malicious",
+      "category": "rogue_admin_creation",
+      "client": "northstar_legal",
+      "primary_rule": "new_local_admin",
+      "description": "Non-IT account j.miller creates svc_help (4720) and adds it to Administrators (4732) at 03:12 local.",
+      "window_start": "2026-12-05T09:12:00+00:00",
+      "window_end": "2026-12-05T09:12:22+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 2265,
+          "ts_utc": "2026-12-05T09:12:00+00:00",
+          "host": "DC-NS-01",
+          "event_hint": "windows_user_created"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 2266,
+          "ts_utc": "2026-12-05T09:12:22+00:00",
+          "host": "DC-NS-01",
+          "event_hint": "windows_group_member_added"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S05",
+      "ground_truth": "malicious",
+      "category": "suspicious_powershell",
+      "client": "acme_dental",
+      "primary_rule": "suspicious_powershell",
+      "description": "WINWORD.EXE spawns encoded PowerShell download cradle followed by cmd.exe /c whoami.",
+      "window_start": "2026-12-05T15:40:00+00:00",
+      "window_end": "2026-12-05T15:40:03+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 2408,
+          "ts_utc": "2026-12-05T15:40:00+00:00",
+          "host": "WS-RCPT-02",
+          "event_hint": "windows_process_create"
+        },
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 2409,
+          "ts_utc": "2026-12-05T15:40:03+00:00",
+          "host": "WS-RCPT-02",
+          "event_hint": "windows_process_create"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S06",
+      "ground_truth": "malicious",
+      "category": "defense_evasion_log_clear",
+      "client": "northstar_legal",
+      "primary_rule": "audit_log_cleared",
+      "description": "Windows Security audit log cleared (1102) by j.miller shortly after rogue admin creation.",
+      "window_start": "2026-12-05T09:18:00+00:00",
+      "window_end": "2026-12-05T09:18:00+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 2268,
+          "ts_utc": "2026-12-05T09:18:00+00:00",
+          "host": "DC-NS-01",
+          "event_hint": "windows_audit_log_cleared"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S07",
+      "ground_truth": "suspicious",
+      "category": "unusual_privilege_escalation",
+      "client": "northstar_legal",
+      "primary_rule": "unusual_sudo_root",
+      "description": "Non-admin intern executes sudo /bin/bash -i to root from /tmp at 01:40 local time.",
+      "window_start": "2026-12-06T07:40:00+00:00",
+      "window_end": "2026-12-06T07:40:00+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "northstar_legal/auth.log",
+          "line_no": 2304,
+          "ts_utc": "2026-12-06T07:40:00+00:00",
+          "host": "gw-ns-01",
+          "event_hint": "sudo_command"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S08",
+      "ground_truth": "benign",
+      "category": "lookalike_ssh_typo",
+      "client": "acme_dental",
+      "primary_rule": "ssh_bruteforce_then_success",
+      "description": "Benign look-alike: employee m.chen mistypes password 5x then succeeds from office LAN IP.",
+      "window_start": "2026-12-03T14:20:00+00:00",
+      "window_end": "2026-12-03T14:21:15+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 1140,
+          "ts_utc": "2026-12-03T14:20:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 1141,
+          "ts_utc": "2026-12-03T14:20:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 1142,
+          "ts_utc": "2026-12-03T14:20:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 1143,
+          "ts_utc": "2026-12-03T14:20:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 1144,
+          "ts_utc": "2026-12-03T14:20:48+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 1146,
+          "ts_utc": "2026-12-03T14:21:15+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_success"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S09",
+      "ground_truth": "benign",
+      "category": "lookalike_admin_provisioning",
+      "client": "northstar_legal",
+      "primary_rule": "new_local_admin",
+      "description": "Benign look-alike: it_admin creates temp_it_setup at 10:15 AM local from admin workstation.",
+      "window_start": "2026-12-04T16:13:00+00:00",
+      "window_end": "2026-12-04T16:15:30+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 1893,
+          "ts_utc": "2026-12-04T16:13:00+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_success"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 1894,
+          "ts_utc": "2026-12-04T16:15:00+00:00",
+          "host": "DC-NS-01",
+          "event_hint": "windows_user_created"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 1895,
+          "ts_utc": "2026-12-04T16:15:30+00:00",
+          "host": "DC-NS-01",
+          "event_hint": "windows_group_member_added"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S10",
+      "ground_truth": "benign",
+      "category": "lookalike_admin_powershell",
+      "client": "acme_dental",
+      "primary_rule": "suspicious_powershell",
+      "description": "Benign look-alike: it_admin runs signed IT healthcheck.ps1 from explorer.exe.",
+      "window_start": "2026-12-06T16:05:00+00:00",
+      "window_end": "2026-12-06T16:05:00+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "acme_dental/security.jsonl",
+          "line_no": 2934,
+          "ts_utc": "2026-12-06T16:05:00+00:00",
+          "host": "WS-FIN-01",
+          "event_hint": "windows_process_create"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S11",
+      "ground_truth": "benign",
+      "category": "scanner_noise_ssh",
+      "client": "acme_dental",
+      "primary_rule": "failed_login_spike",
+      "description": "Benign scanner noise: external scanner fails SSH 200 times with zero successes.",
+      "window_start": "2026-12-06T21:00:00+00:00",
+      "window_end": "2026-12-06T21:06:38+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2568,
+          "ts_utc": "2026-12-06T21:00:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2569,
+          "ts_utc": "2026-12-06T21:00:02+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2570,
+          "ts_utc": "2026-12-06T21:00:04+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2571,
+          "ts_utc": "2026-12-06T21:00:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2573,
+          "ts_utc": "2026-12-06T21:00:08+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2574,
+          "ts_utc": "2026-12-06T21:00:10+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2575,
+          "ts_utc": "2026-12-06T21:00:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2576,
+          "ts_utc": "2026-12-06T21:00:14+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2577,
+          "ts_utc": "2026-12-06T21:00:16+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2578,
+          "ts_utc": "2026-12-06T21:00:18+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2579,
+          "ts_utc": "2026-12-06T21:00:20+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2580,
+          "ts_utc": "2026-12-06T21:00:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2581,
+          "ts_utc": "2026-12-06T21:00:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2582,
+          "ts_utc": "2026-12-06T21:00:26+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2583,
+          "ts_utc": "2026-12-06T21:00:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2584,
+          "ts_utc": "2026-12-06T21:00:30+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2585,
+          "ts_utc": "2026-12-06T21:00:32+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2586,
+          "ts_utc": "2026-12-06T21:00:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2587,
+          "ts_utc": "2026-12-06T21:00:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2588,
+          "ts_utc": "2026-12-06T21:00:38+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2589,
+          "ts_utc": "2026-12-06T21:00:40+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2590,
+          "ts_utc": "2026-12-06T21:00:42+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2591,
+          "ts_utc": "2026-12-06T21:00:44+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2592,
+          "ts_utc": "2026-12-06T21:00:46+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2593,
+          "ts_utc": "2026-12-06T21:00:48+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2594,
+          "ts_utc": "2026-12-06T21:00:50+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2595,
+          "ts_utc": "2026-12-06T21:00:52+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2596,
+          "ts_utc": "2026-12-06T21:00:54+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2597,
+          "ts_utc": "2026-12-06T21:00:56+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2598,
+          "ts_utc": "2026-12-06T21:00:58+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2599,
+          "ts_utc": "2026-12-06T21:01:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2600,
+          "ts_utc": "2026-12-06T21:01:02+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2601,
+          "ts_utc": "2026-12-06T21:01:04+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2602,
+          "ts_utc": "2026-12-06T21:01:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2603,
+          "ts_utc": "2026-12-06T21:01:08+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2604,
+          "ts_utc": "2026-12-06T21:01:10+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2605,
+          "ts_utc": "2026-12-06T21:01:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2606,
+          "ts_utc": "2026-12-06T21:01:14+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2607,
+          "ts_utc": "2026-12-06T21:01:16+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2608,
+          "ts_utc": "2026-12-06T21:01:18+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2609,
+          "ts_utc": "2026-12-06T21:01:20+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2610,
+          "ts_utc": "2026-12-06T21:01:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2611,
+          "ts_utc": "2026-12-06T21:01:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2612,
+          "ts_utc": "2026-12-06T21:01:26+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2613,
+          "ts_utc": "2026-12-06T21:01:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2614,
+          "ts_utc": "2026-12-06T21:01:30+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2615,
+          "ts_utc": "2026-12-06T21:01:32+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2616,
+          "ts_utc": "2026-12-06T21:01:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2617,
+          "ts_utc": "2026-12-06T21:01:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2618,
+          "ts_utc": "2026-12-06T21:01:38+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2619,
+          "ts_utc": "2026-12-06T21:01:40+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2620,
+          "ts_utc": "2026-12-06T21:01:42+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2621,
+          "ts_utc": "2026-12-06T21:01:44+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2622,
+          "ts_utc": "2026-12-06T21:01:46+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2623,
+          "ts_utc": "2026-12-06T21:01:48+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2624,
+          "ts_utc": "2026-12-06T21:01:50+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2625,
+          "ts_utc": "2026-12-06T21:01:52+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2626,
+          "ts_utc": "2026-12-06T21:01:54+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2627,
+          "ts_utc": "2026-12-06T21:01:56+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2628,
+          "ts_utc": "2026-12-06T21:01:58+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2629,
+          "ts_utc": "2026-12-06T21:02:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2630,
+          "ts_utc": "2026-12-06T21:02:02+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2631,
+          "ts_utc": "2026-12-06T21:02:04+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2632,
+          "ts_utc": "2026-12-06T21:02:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2633,
+          "ts_utc": "2026-12-06T21:02:08+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2634,
+          "ts_utc": "2026-12-06T21:02:10+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2635,
+          "ts_utc": "2026-12-06T21:02:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2636,
+          "ts_utc": "2026-12-06T21:02:14+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2637,
+          "ts_utc": "2026-12-06T21:02:16+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2638,
+          "ts_utc": "2026-12-06T21:02:18+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2639,
+          "ts_utc": "2026-12-06T21:02:20+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2640,
+          "ts_utc": "2026-12-06T21:02:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2641,
+          "ts_utc": "2026-12-06T21:02:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2642,
+          "ts_utc": "2026-12-06T21:02:26+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2643,
+          "ts_utc": "2026-12-06T21:02:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2644,
+          "ts_utc": "2026-12-06T21:02:30+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2645,
+          "ts_utc": "2026-12-06T21:02:32+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2646,
+          "ts_utc": "2026-12-06T21:02:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2647,
+          "ts_utc": "2026-12-06T21:02:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2648,
+          "ts_utc": "2026-12-06T21:02:38+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2649,
+          "ts_utc": "2026-12-06T21:02:40+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2650,
+          "ts_utc": "2026-12-06T21:02:42+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2651,
+          "ts_utc": "2026-12-06T21:02:44+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2652,
+          "ts_utc": "2026-12-06T21:02:46+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2653,
+          "ts_utc": "2026-12-06T21:02:48+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2654,
+          "ts_utc": "2026-12-06T21:02:50+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2655,
+          "ts_utc": "2026-12-06T21:02:52+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2656,
+          "ts_utc": "2026-12-06T21:02:54+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2657,
+          "ts_utc": "2026-12-06T21:02:56+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2658,
+          "ts_utc": "2026-12-06T21:02:58+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2659,
+          "ts_utc": "2026-12-06T21:03:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2660,
+          "ts_utc": "2026-12-06T21:03:02+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2661,
+          "ts_utc": "2026-12-06T21:03:04+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2662,
+          "ts_utc": "2026-12-06T21:03:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2663,
+          "ts_utc": "2026-12-06T21:03:08+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2664,
+          "ts_utc": "2026-12-06T21:03:10+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2665,
+          "ts_utc": "2026-12-06T21:03:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2666,
+          "ts_utc": "2026-12-06T21:03:14+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2667,
+          "ts_utc": "2026-12-06T21:03:16+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2668,
+          "ts_utc": "2026-12-06T21:03:18+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2669,
+          "ts_utc": "2026-12-06T21:03:20+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2670,
+          "ts_utc": "2026-12-06T21:03:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2671,
+          "ts_utc": "2026-12-06T21:03:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2672,
+          "ts_utc": "2026-12-06T21:03:26+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2673,
+          "ts_utc": "2026-12-06T21:03:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2674,
+          "ts_utc": "2026-12-06T21:03:30+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2675,
+          "ts_utc": "2026-12-06T21:03:32+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2676,
+          "ts_utc": "2026-12-06T21:03:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2677,
+          "ts_utc": "2026-12-06T21:03:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2678,
+          "ts_utc": "2026-12-06T21:03:38+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2679,
+          "ts_utc": "2026-12-06T21:03:40+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2680,
+          "ts_utc": "2026-12-06T21:03:42+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2681,
+          "ts_utc": "2026-12-06T21:03:44+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2682,
+          "ts_utc": "2026-12-06T21:03:46+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2683,
+          "ts_utc": "2026-12-06T21:03:48+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2684,
+          "ts_utc": "2026-12-06T21:03:50+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2685,
+          "ts_utc": "2026-12-06T21:03:52+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2687,
+          "ts_utc": "2026-12-06T21:03:54+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2688,
+          "ts_utc": "2026-12-06T21:03:56+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2689,
+          "ts_utc": "2026-12-06T21:03:58+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2690,
+          "ts_utc": "2026-12-06T21:04:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2691,
+          "ts_utc": "2026-12-06T21:04:02+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2692,
+          "ts_utc": "2026-12-06T21:04:04+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2693,
+          "ts_utc": "2026-12-06T21:04:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2694,
+          "ts_utc": "2026-12-06T21:04:08+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2695,
+          "ts_utc": "2026-12-06T21:04:10+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2696,
+          "ts_utc": "2026-12-06T21:04:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2697,
+          "ts_utc": "2026-12-06T21:04:14+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2698,
+          "ts_utc": "2026-12-06T21:04:16+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2699,
+          "ts_utc": "2026-12-06T21:04:18+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2700,
+          "ts_utc": "2026-12-06T21:04:20+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2701,
+          "ts_utc": "2026-12-06T21:04:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2702,
+          "ts_utc": "2026-12-06T21:04:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2703,
+          "ts_utc": "2026-12-06T21:04:26+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2704,
+          "ts_utc": "2026-12-06T21:04:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2705,
+          "ts_utc": "2026-12-06T21:04:30+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2706,
+          "ts_utc": "2026-12-06T21:04:32+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2707,
+          "ts_utc": "2026-12-06T21:04:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2708,
+          "ts_utc": "2026-12-06T21:04:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2709,
+          "ts_utc": "2026-12-06T21:04:38+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2710,
+          "ts_utc": "2026-12-06T21:04:40+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2711,
+          "ts_utc": "2026-12-06T21:04:42+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2712,
+          "ts_utc": "2026-12-06T21:04:44+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2713,
+          "ts_utc": "2026-12-06T21:04:46+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2714,
+          "ts_utc": "2026-12-06T21:04:48+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2715,
+          "ts_utc": "2026-12-06T21:04:50+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2716,
+          "ts_utc": "2026-12-06T21:04:52+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2717,
+          "ts_utc": "2026-12-06T21:04:54+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2718,
+          "ts_utc": "2026-12-06T21:04:56+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2719,
+          "ts_utc": "2026-12-06T21:04:58+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2720,
+          "ts_utc": "2026-12-06T21:05:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2721,
+          "ts_utc": "2026-12-06T21:05:02+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2722,
+          "ts_utc": "2026-12-06T21:05:04+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2723,
+          "ts_utc": "2026-12-06T21:05:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2724,
+          "ts_utc": "2026-12-06T21:05:08+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2725,
+          "ts_utc": "2026-12-06T21:05:10+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2726,
+          "ts_utc": "2026-12-06T21:05:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2727,
+          "ts_utc": "2026-12-06T21:05:14+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2728,
+          "ts_utc": "2026-12-06T21:05:16+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2729,
+          "ts_utc": "2026-12-06T21:05:18+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2730,
+          "ts_utc": "2026-12-06T21:05:20+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2731,
+          "ts_utc": "2026-12-06T21:05:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2732,
+          "ts_utc": "2026-12-06T21:05:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2733,
+          "ts_utc": "2026-12-06T21:05:26+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2734,
+          "ts_utc": "2026-12-06T21:05:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2735,
+          "ts_utc": "2026-12-06T21:05:30+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2736,
+          "ts_utc": "2026-12-06T21:05:32+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2737,
+          "ts_utc": "2026-12-06T21:05:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2738,
+          "ts_utc": "2026-12-06T21:05:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2739,
+          "ts_utc": "2026-12-06T21:05:38+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2740,
+          "ts_utc": "2026-12-06T21:05:40+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2741,
+          "ts_utc": "2026-12-06T21:05:42+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2742,
+          "ts_utc": "2026-12-06T21:05:44+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2743,
+          "ts_utc": "2026-12-06T21:05:46+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2744,
+          "ts_utc": "2026-12-06T21:05:48+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2745,
+          "ts_utc": "2026-12-06T21:05:50+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2746,
+          "ts_utc": "2026-12-06T21:05:52+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2747,
+          "ts_utc": "2026-12-06T21:05:54+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2748,
+          "ts_utc": "2026-12-06T21:05:56+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2749,
+          "ts_utc": "2026-12-06T21:05:58+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2750,
+          "ts_utc": "2026-12-06T21:06:00+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2751,
+          "ts_utc": "2026-12-06T21:06:02+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2752,
+          "ts_utc": "2026-12-06T21:06:04+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2753,
+          "ts_utc": "2026-12-06T21:06:06+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2754,
+          "ts_utc": "2026-12-06T21:06:08+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2755,
+          "ts_utc": "2026-12-06T21:06:10+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2756,
+          "ts_utc": "2026-12-06T21:06:12+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2757,
+          "ts_utc": "2026-12-06T21:06:14+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2758,
+          "ts_utc": "2026-12-06T21:06:16+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2759,
+          "ts_utc": "2026-12-06T21:06:18+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2760,
+          "ts_utc": "2026-12-06T21:06:20+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2761,
+          "ts_utc": "2026-12-06T21:06:22+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2762,
+          "ts_utc": "2026-12-06T21:06:24+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2763,
+          "ts_utc": "2026-12-06T21:06:26+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2764,
+          "ts_utc": "2026-12-06T21:06:28+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2765,
+          "ts_utc": "2026-12-06T21:06:30+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2766,
+          "ts_utc": "2026-12-06T21:06:32+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2767,
+          "ts_utc": "2026-12-06T21:06:34+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2768,
+          "ts_utc": "2026-12-06T21:06:36+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        },
+        {
+          "source_file": "acme_dental/auth.log",
+          "line_no": 2769,
+          "ts_utc": "2026-12-06T21:06:38+00:00",
+          "host": "gw-acme-01",
+          "event_hint": "ssh_login_failed"
+        }
+      ]
+    },
+    {
+      "scenario_id": "S12",
+      "ground_truth": "benign",
+      "category": "scanner_noise_rdp",
+      "client": "northstar_legal",
+      "primary_rule": "failed_login_spike",
+      "description": "Benign scanner noise: external scanner fails RDP 4625 40 times with zero successes.",
+      "window_start": "2026-12-07T11:30:00+00:00",
+      "window_end": "2026-12-07T11:33:54+00:00",
+      "evidence_lines": [
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3342,
+          "ts_utc": "2026-12-07T11:30:00+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3343,
+          "ts_utc": "2026-12-07T11:30:06+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3344,
+          "ts_utc": "2026-12-07T11:30:12+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3345,
+          "ts_utc": "2026-12-07T11:30:18+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3346,
+          "ts_utc": "2026-12-07T11:30:24+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3347,
+          "ts_utc": "2026-12-07T11:30:30+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3348,
+          "ts_utc": "2026-12-07T11:30:36+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3349,
+          "ts_utc": "2026-12-07T11:30:42+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3350,
+          "ts_utc": "2026-12-07T11:30:48+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3351,
+          "ts_utc": "2026-12-07T11:30:54+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3352,
+          "ts_utc": "2026-12-07T11:31:00+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3353,
+          "ts_utc": "2026-12-07T11:31:06+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3354,
+          "ts_utc": "2026-12-07T11:31:12+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3355,
+          "ts_utc": "2026-12-07T11:31:18+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3356,
+          "ts_utc": "2026-12-07T11:31:24+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3357,
+          "ts_utc": "2026-12-07T11:31:30+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3358,
+          "ts_utc": "2026-12-07T11:31:36+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3359,
+          "ts_utc": "2026-12-07T11:31:42+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3360,
+          "ts_utc": "2026-12-07T11:31:48+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3361,
+          "ts_utc": "2026-12-07T11:31:54+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3362,
+          "ts_utc": "2026-12-07T11:32:00+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3363,
+          "ts_utc": "2026-12-07T11:32:06+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3364,
+          "ts_utc": "2026-12-07T11:32:12+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3365,
+          "ts_utc": "2026-12-07T11:32:18+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3366,
+          "ts_utc": "2026-12-07T11:32:24+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3367,
+          "ts_utc": "2026-12-07T11:32:30+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3368,
+          "ts_utc": "2026-12-07T11:32:36+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3369,
+          "ts_utc": "2026-12-07T11:32:42+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3370,
+          "ts_utc": "2026-12-07T11:32:48+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3371,
+          "ts_utc": "2026-12-07T11:32:54+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3372,
+          "ts_utc": "2026-12-07T11:33:00+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3373,
+          "ts_utc": "2026-12-07T11:33:06+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3374,
+          "ts_utc": "2026-12-07T11:33:12+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3375,
+          "ts_utc": "2026-12-07T11:33:18+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3377,
+          "ts_utc": "2026-12-07T11:33:24+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3378,
+          "ts_utc": "2026-12-07T11:33:30+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3379,
+          "ts_utc": "2026-12-07T11:33:36+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3380,
+          "ts_utc": "2026-12-07T11:33:42+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3381,
+          "ts_utc": "2026-12-07T11:33:48+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        },
+        {
+          "source_file": "northstar_legal/security.jsonl",
+          "line_no": 3382,
+          "ts_utc": "2026-12-07T11:33:54+00:00",
+          "host": "WS-ADM-01",
+          "event_hint": "windows_logon_failed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+ip_or_cidr,category,source,note
+185.220.101.44,c2_and_bruteforce,local_ti,Known malicious Tor exit / SSH brute-force & payload host
+45.155.205.91,credential_stuffing,local_ti,External SSH brute-force infrastructure
+91.240.118.172,rdp_attacker,local_ti,Known RDP brute-force source
+198.51.100.77,internet_scanner,local_ti,High-volume opportunistic SSH scanner
+203.0.113.88,internet_scanner,local_ti,Opportunistic RDP port scanner
+192.0.2.55,malware_drop,local_ti,Historical phishing payload mirror
+10.0.0.0/8,private_rfc1918,internal,Internal office / VPN private address space
