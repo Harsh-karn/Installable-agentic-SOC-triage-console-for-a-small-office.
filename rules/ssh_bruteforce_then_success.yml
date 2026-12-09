@@ -1,0 +1,17 @@
+id: ssh_bruteforce_then_success
+title: SSH Brute Force Followed by Successful Login
+severity: high
+description: Detects 5 or more failed SSH login attempts from the same source IP within 10 minutes followed by a successful SSH login from that IP within 15 minutes.
+logsource:
+  category: linux_auth
+kind: sequence
+group_by:
+  - client_id
+  - src_ip
+first:
+  event_type: ssh_login_failed
+  min_count: 5
+  window_seconds: 600
+then:
+  event_type: ssh_login_success
+  within_seconds: 900

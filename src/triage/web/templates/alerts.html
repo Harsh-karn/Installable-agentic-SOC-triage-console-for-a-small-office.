@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Alerts — SOC Triage Console{% endblock %}
+{% block content %}
+<h2>Alert Queue</h2>
+{% if alerts %}
+<table>
+  <thead>
+    <tr>
+      <th>Alert</th>
+      <th>Rule</th>
+      <th>Severity</th>
+      <th>Client</th>
+      <th>Entity</th>
+      <th>Window End</th>
+      <th>Evidence</th>
+      <th>Case Status</th>
+      <th>Triage State</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for row in alerts %}
+    <tr>
+      <td>#{{ row.alert_id }}</td>
+      <td><code>{{ row.rule_id }}</code></td>
+      <td><span class="badge sev-{{ row.severity }}">{{ row.severity }}</span></td>
+      <td>{{ row.client_name }}</td>
+      <td><code>{{ row.entity }}</code></td>
+      <td>{{ row.window_end }}</td>
+      <td>{{ row.evidence_count }} events</td>
+      <td>{{ row.case_status }}</td>
+      <td>{{ row.triage_state }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty">
+  No alerts found yet. Run <code>socctl ingest --path sample</code> to load logs and evaluate detection rules.
+</div>
+{% endif %}
+{% endblock %}
