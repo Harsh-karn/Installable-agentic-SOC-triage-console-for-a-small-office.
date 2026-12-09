@@ -1,0 +1,50 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "soc-triage"
+version = "0.1.0"
+description = "Installable agentic SOC triage console for small offices"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.32,<1.0",
+    "sqlalchemy>=2.0.35,<2.1",
+    "alembic>=1.14,<2.0",
+    "pydantic>=2.10,<3.0",
+    "pyyaml>=6.0.2,<7.0",
+    "jinja2>=3.1.4,<4.0",
+    "python-multipart>=0.0.18,<1.0",
+    "httpx>=0.28,<1.0",
+    "psycopg[binary]>=3.2,<4.0",
+    "argon2-cffi>=23.1,<26.0",
+    "itsdangerous>=2.2,<3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3,<10.0",
+    "ruff>=0.8,<1.0",
+]
+
+[project.scripts]
+socctl = "triage.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/triage"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+src = ["src", "tests", "tools", "eval"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["B008"]

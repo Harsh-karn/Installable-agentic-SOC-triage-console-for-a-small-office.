@@ -1,0 +1,38 @@
+# Single configuration file for SOC Triage Console.
+# Secrets (DATABASE_URL, SESSION_SECRET, ADMIN_PASSWORD, LLM_API_KEY) belong in .env only.
+
+app:
+  host: "127.0.0.1"
+  port: 8000
+  log_level: "INFO"
+  session_ttl_hours: 12
+  cookie_secure: false # Set true behind HTTPS reverse proxy
+
+database:
+  # Local dev / test fallback when DATABASE_URL is not set in .env
+  sqlite_path: "data/triage.db"
+  echo: false
+
+llm:
+  base_url: "http://ollama:11434/v1"
+  model: "qwen2.5:3b"
+  call_timeout_seconds: 60
+  run_timeout_seconds: 240
+  max_tool_calls: 8
+  temperature: 0.1
+
+ingest:
+  sample_dir: "sample"
+  rules_dir: "rules"
+  ip_reputation_csv: "sample/ip_reputation.csv"
+  default_year: 2026
+  evidence_context_lines: 5
+
+agent:
+  worker_enabled: true
+  worker_poll_seconds: 2.0
+  max_search_results: 30
+  max_tool_output_chars: 12000
+
+reports:
+  output_dir: "data/reports"
