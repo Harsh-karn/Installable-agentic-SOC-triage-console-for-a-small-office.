@@ -9,6 +9,8 @@ from alembic import command
 from alembic.config import Config
 
 from triage import PROJECT_ROOT
+from triage.agent.llm import OpenAICompatibleLLMClient
+from triage.agent.worker import process_pending_cases, retry_case_triage, triage_case
 from triage.config import get_settings
 from triage.db import create_db_engine, create_session_factory, session_scope
 from triage.ingest.watcher import ingest_directory
@@ -65,6 +67,44 @@ def cmd_rules_run() -> None:
     )
 
 
+def cmd_triage(case_id: int | None = None, limit: int | None = None) -> None:
+    settings = get_settings()
+    engine = create_db_engine(settings.effective_database_url, echo=settings.database.echo)
+    factory = create_session_factory(engine)
+    llm = OpenAICompatibleLLMClient(
+        settings.llm,
+        api_key=settings.secrets.llm_api_key.get_secret_value(),
+    )
+
+    if case_id is not None:
+        with session_scope(factory) as session:
+            retry_case_triage(session, case_id)
+        outcome = triage_case(
+            engine=engine,
+            session_factory=factory,
+            case_id=case_id,
+            llm=llm,
+            settings=settings,
+        )
+        print(f"Case #{case_id}: {outcome}")
+    else:
+        results = process_pending_cases(
+            engine=engine,
+            session_factory=factory,
+            llm=llm,
+            settings=settings,
+            limit=limit,
+        )
+        triaged = sum(1 for _, o in results if o == "triaged")
+        untriaged = sum(1 for _, o in results if o == "untriaged")
+        print(
+            f"Processed {len(results)} queued case(s): "
+            f"{triaged} triaged, {untriaged} untriaged (fallback)."
+        )
+
+    engine.dispose()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="socctl", description="SOC Triage Console CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -76,6 +116,10 @@ def main() -> None:
 
     sub.add_parser("rules-run", help="Evaluate detection rules against ingested events")
 
+    triage_p = sub.add_parser("triage", help="Run triage agent on queued cases or a specific case")
+    triage_p.add_argument("--case-id", type=int, default=None, help="Retry/triage a single case ID")
+    triage_p.add_argument("--limit", type=int, default=None, help="Max queued cases to process")
+
     args = parser.parse_args()
     if args.command == "migrate":
         run_migrations()
@@ -85,6 +129,8 @@ def main() -> None:
         cmd_ingest(target)
     elif args.command == "rules-run":
         cmd_rules_run()
+    elif args.command == "triage":
+        cmd_triage(case_id=args.case_id, limit=args.limit)
 
 
 if __name__ == "__main__":
