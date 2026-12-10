@@ -1,0 +1,21 @@
+id: rdp_bruteforce_then_success
+title: RDP Brute Force Followed by Interactive Logon
+severity: high
+description: Detects 5 or more failed Windows RDP logons (4625, LogonType 10) from the same source IP within 10 minutes followed by a successful RDP logon (4624, LogonType 10) within 15 minutes.
+logsource:
+  category: windows_security
+kind: sequence
+group_by:
+  - client_id
+  - src_ip
+first:
+  event_type: windows_logon_failed
+  fields_eq:
+    logon_type: 10
+  min_count: 5
+  window_seconds: 600
+then:
+  event_type: windows_logon_success
+  fields_eq:
+    logon_type: 10
+  within_seconds: 900

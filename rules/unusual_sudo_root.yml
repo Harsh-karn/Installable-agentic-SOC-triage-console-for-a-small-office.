@@ -1,0 +1,19 @@
+id: unusual_sudo_root
+title: Unusual Sudo Escalation to Root
+severity: medium
+description: Detects a sudo execution targeting root by a non-administrative account.
+logsource:
+  category: linux_auth
+kind: single
+group_by:
+  - client_id
+  - user
+  - host
+selection:
+  event_type: sudo_command
+  fields_eq:
+    target_user: root
+  user_not_in:
+    - it_admin
+    - ops_svc
+    - root

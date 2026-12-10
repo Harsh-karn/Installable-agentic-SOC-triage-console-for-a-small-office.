@@ -1,0 +1,13 @@
+id: audit_log_cleared
+title: Windows Security Audit Log Cleared
+severity: critical
+description: Detects clearing of the Windows Security event log (Event ID 1102).
+logsource:
+  category: windows_security
+kind: single
+group_by:
+  - client_id
+  - user
+  - host
+selection:
+  event_type: windows_audit_log_cleared

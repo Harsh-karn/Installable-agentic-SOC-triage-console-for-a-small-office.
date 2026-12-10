@@ -1,0 +1,20 @@
+id: suspicious_powershell
+title: Suspicious PowerShell Execution
+severity: high
+description: Detects PowerShell execution with encoded commands, download cradles, or execution policy bypass flags.
+logsource:
+  category: windows_security
+kind: single
+group_by:
+  - client_id
+  - user
+  - host
+selection:
+  event_type: windows_process_create
+  process_in:
+    - powershell.exe
+    - pwsh.exe
+  cmdline_regex_any:
+    - "-enc(odedcommand)?\\b"
+    - "downloadstring|invoke-webrequest|\\biex\\b"
+    - "-executionpolicy\\s+bypass"

@@ -1,0 +1,21 @@
+id: failed_login_spike
+title: High-Volume Failed Login Spike Without Success
+severity: medium
+description: Detects 25 or more failed SSH or Windows logon attempts from the same source IP within 10 minutes without a subsequent successful logon.
+logsource:
+  category: authentication
+kind: threshold
+group_by:
+  - client_id
+  - src_ip
+selection:
+  event_types:
+    - ssh_login_failed
+    - windows_logon_failed
+  min_count: 25
+  window_seconds: 600
+exclude_if_followup:
+  event_types:
+    - ssh_login_success
+    - windows_logon_success
+  within_seconds: 900

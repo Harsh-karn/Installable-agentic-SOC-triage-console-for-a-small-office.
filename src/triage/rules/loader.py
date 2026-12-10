@@ -10,7 +10,8 @@ from pydantic import BaseModel, Field, model_validator
 
 
 class EventMatcher(BaseModel):
-    event_type: str
+    event_type: str | None = None
+    event_types: list[str] = Field(default_factory=list)
     fields_eq: dict[str, Any] = Field(default_factory=dict)
     fields_in: dict[str, list[Any]] = Field(default_factory=dict)
     cmdline_regex_any: list[str] = Field(default_factory=list)
@@ -21,12 +22,25 @@ class EventMatcher(BaseModel):
     min_count: int = Field(default=1, ge=1)
     window_seconds: int = Field(default=600, ge=1)
 
+    @model_validator(mode="after")
+    def _validate_event_type(self) -> EventMatcher:
+        if not self.event_type and not self.event_types:
+            raise ValueError("EventMatcher requires 'event_type' or 'event_types'")
+        return self
+
 
 class SequenceFollowup(BaseModel):
-    event_type: str
+    event_type: str | None = None
+    event_types: list[str] = Field(default_factory=list)
     fields_eq: dict[str, Any] = Field(default_factory=dict)
     fields_in: dict[str, list[Any]] = Field(default_factory=dict)
     within_seconds: int = Field(default=900, ge=1)
+
+    @model_validator(mode="after")
+    def _validate_event_type(self) -> SequenceFollowup:
+        if not self.event_type and not self.event_types:
+            raise ValueError("SequenceFollowup requires 'event_type' or 'event_types'")
+        return self
 
 
 class RuleSpec(BaseModel):

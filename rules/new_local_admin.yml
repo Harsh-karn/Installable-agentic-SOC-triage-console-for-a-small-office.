@@ -1,0 +1,23 @@
+id: new_local_admin
+title: New User Created and Added to Privileged Group
+severity: critical
+description: Detects a new user account creation (4720) followed by adding an account to a privileged local/domain group (4732) by the same actor on the same host within 10 minutes.
+logsource:
+  category: windows_security
+kind: sequence
+group_by:
+  - client_id
+  - user
+  - host
+first:
+  event_type: windows_user_created
+  min_count: 1
+  window_seconds: 600
+then:
+  event_type: windows_group_member_added
+  fields_in:
+    group_name:
+      - Administrators
+      - Domain Admins
+      - Enterprise Admins
+  within_seconds: 600

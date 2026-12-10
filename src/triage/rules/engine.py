@@ -50,7 +50,10 @@ def _matches_matcher(
     ev: EventRow,
     matcher: EventMatcher | SequenceFollowup,
 ) -> bool:
-    if ev.event_type != matcher.event_type:
+    allowed_types = list(matcher.event_types)
+    if matcher.event_type:
+        allowed_types.append(matcher.event_type)
+    if ev.event_type not in allowed_types:
         return False
 
     for k, expected in matcher.fields_eq.items():

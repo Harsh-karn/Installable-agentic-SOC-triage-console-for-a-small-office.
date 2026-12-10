@@ -146,9 +146,9 @@ def test_sample_e2e_ingest_rules_and_web_alerts(tmp_path: Path) -> None:
         case_count = session.scalar(select(func.count(Case.id)))
 
     assert ingest_summary.events_added == 20059
-    assert rule_summary.alerts_created == 3
-    assert case_count == 3
-    assert entities == {"185.220.101.44", "45.155.205.91", "10.10.20.45"}
+    assert rule_summary.alerts_created == 12
+    assert case_count == 12
+    assert {"185.220.101.44", "45.155.205.91", "10.10.20.45"}.issubset(entities)
 
     # Re-run ingest + rules -> zero new alerts
     with session_scope(factory) as session:
