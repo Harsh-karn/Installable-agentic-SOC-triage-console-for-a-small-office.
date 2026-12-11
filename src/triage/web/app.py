@@ -20,6 +20,8 @@ from triage.web.routes.alerts import router as alerts_router
 from triage.web.routes.auth import router as auth_router
 from triage.web.routes.cases import router as cases_router
 from triage.web.routes.evidence import router as evidence_router
+from triage.web.routes.health import router as health_router
+from triage.web.routes.reports import router as reports_router
 
 _WEB_DIR = Path(__file__).resolve().parent
 _TEMPLATES_DIR = _WEB_DIR / "templates"
@@ -75,4 +77,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(alerts_router)
     app.include_router(cases_router)
     app.include_router(evidence_router)
+    app.include_router(health_router)
+    app.include_router(reports_router)
     return app

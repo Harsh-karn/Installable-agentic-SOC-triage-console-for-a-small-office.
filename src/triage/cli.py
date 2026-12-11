@@ -3,10 +3,12 @@
 from __future__ import annotations
 
 import argparse
+from datetime import date
 from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
+from sqlalchemy import select
 
 from triage import PROJECT_ROOT
 from triage.agent.llm import OpenAICompatibleLLMClient
@@ -14,6 +16,8 @@ from triage.agent.worker import process_pending_cases, retry_case_triage, triage
 from triage.config import get_settings
 from triage.db import create_db_engine, create_session_factory, session_scope
 from triage.ingest.watcher import ingest_directory
+from triage.models import Client
+from triage.reports.daily import build_daily_report, render_standalone_report_html
 from triage.rules.engine import evaluate_rules
 from triage.web.auth import ensure_user
 
@@ -129,6 +133,50 @@ def cmd_create_admin() -> None:
     cmd_create_user(settings.secrets.admin_username, pw, "admin")
 
 
+def cmd_report(report_date_str: str, client_name: str | None, out_path: Path | None) -> None:
+    try:
+        parsed_date = date.fromisoformat(report_date_str.strip())
+    except ValueError as exc:
+        raise SystemExit(f"Invalid --date '{report_date_str}': expected YYYY-MM-DD.") from exc
+
+    settings = get_settings()
+    engine = create_db_engine(settings.effective_database_url, echo=settings.database.echo)
+    factory = create_session_factory(engine)
+
+    with session_scope(factory) as session:
+        if client_name:
+            clients = list(session.scalars(select(Client).where(Client.name == client_name)).all())
+            if not clients:
+                raise SystemExit(f"Client '{client_name}' not found.")
+        else:
+            clients = list(session.scalars(select(Client).order_by(Client.name.asc())).all())
+            if not clients:
+                raise SystemExit("No clients in database. Ingest logs first.")
+
+        out_dir = Path(settings.reports.output_dir)
+        if not out_dir.is_absolute():
+            out_dir = PROJECT_ROOT / out_dir
+
+        written: list[Path] = []
+        for client in clients:
+            report = build_daily_report(session, client=client, report_date=parsed_date)
+            html_doc = render_standalone_report_html(report)
+            if out_path is not None and len(clients) == 1:
+                target = out_path if out_path.is_absolute() else PROJECT_ROOT / out_path
+            else:
+                base_dir = out_path if out_path is not None else out_dir
+                if not base_dir.is_absolute():
+                    base_dir = PROJECT_ROOT / base_dir
+                target = base_dir / f"report-{client.name}-{parsed_date.isoformat()}.html"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(html_doc, encoding="utf-8")
+            written.append(target)
+
+    engine.dispose()
+    for p in written:
+        print(f"Wrote daily report: {p}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="socctl", description="SOC Triage Console CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -151,6 +199,11 @@ def main() -> None:
     user_p.add_argument("--password", required=True)
     user_p.add_argument("--role", default="analyst", choices=["analyst", "admin"])
 
+    rep_p = sub.add_parser("report", help="Generate daily HTML client report(s)")
+    rep_p.add_argument("--date", required=True, help="Report date in YYYY-MM-DD")
+    rep_p.add_argument("--client", default=None, help="Optional client name")
+    rep_p.add_argument("--out", type=Path, default=None, help="Output file or directory")
+
     args = parser.parse_args()
     if args.command == "migrate":
         run_migrations()
@@ -166,6 +219,8 @@ def main() -> None:
         cmd_create_admin()
     elif args.command == "create-user":
         cmd_create_user(args.username, args.password, args.role)
+    elif args.command == "report":
+        cmd_report(args.date, args.client, args.out)
 
 
 if __name__ == "__main__":

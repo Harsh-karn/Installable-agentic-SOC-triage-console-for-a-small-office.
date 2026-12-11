@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+{% block title %}Daily Report — SOC Triage Console{% endblock %}
+{% block content %}
+<style>
+  @media print {
+    header, .no-print { display: none !important; }
+    body { background: #ffffff !important; color: #111827 !important; }
+    main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+    .card, .kpi, table {
+      background: #ffffff !important;
+      color: #111827 !important;
+      border-color: #cbd5e1 !important;
+      box-shadow: none !important;
+    }
+    th { background: #f1f5f9 !important; color: #1e293b !important; }
+    a { color: #111827 !important; text-decoration: none !important; }
+    .badge { border: 1px solid #94a3b8; color: #111827 !important; background: #f8fafc !important; }
+  }
+</style>
+
+<div class="no-print" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+  <form method="get" action="/reports/daily" class="filter-bar" style="margin-bottom: 0; flex: 1;">
+    <div class="field-group">
+      <label for="client_id">Client</label>
+      <select id="client_id" name="client_id">
+        {% for c in clients %}
+        <option value="{{ c.id }}" {% if selected_client and c.id == selected_client.id %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="field-group">
+      <label for="report_date">Date (Client TZ)</label>
+      <input id="report_date" name="report_date" type="date" value="{{ report_date_str }}" style="background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 0.42rem 0.65rem;" />
+    </div>
+    <button type="submit" class="btn btn-primary">Generate</button>
+    {% if report %}
+    <a href="/reports/daily?client_id={{ selected_client.id }}&report_date={{ report_date_str }}&download=1" class="btn">Download HTML</a>
+    <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+    {% endif %}
+  </form>
+</div>
+
+{% if report %}
+<div class="card">
+  <h2 style="margin: 0 0 0.25rem;">Daily SOC Report &mdash; {{ report.client_name }}</h2>
+  <div style="color: var(--muted); font-size: 0.88rem;">
+    Report Date: <strong>{{ report.report_date.isoformat() }}</strong> ({{ report.client_timezone }}) &middot;
+    Events on Date: <strong>{{ report.total_events }}</strong> &middot;
+    Alerts / Cases: <strong>{{ report.total_alerts }}</strong> &middot;
+    Generated: {{ report.generated_at }}
+  </div>
+</div>
+
+<div class="grid-kpis" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
+  <div class="card" style="margin-bottom: 0;">
+    <h4 style="margin: 0 0 0.5rem;">Alerts by Severity</h4>
+    <table>
+      <tbody>
+        {% for sev, count in report.alerts_by_severity.items() %}
+        <tr><td><span class="badge sev-{{ sev }}">{{ sev }}</span></td><td><strong>{{ count }}</strong></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom: 0;">
+    <h4 style="margin: 0 0 0.5rem;">Cases by Verdict</h4>
+    <table>
+      <tbody>
+        {% for v, count in report.cases_by_verdict.items() %}
+        <tr><td>{{ v }}</td><td><strong>{{ count }}</strong></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card" style="margin-bottom: 0;">
+    <h4 style="margin: 0 0 0.5rem;">Open vs Closed</h4>
+    <table>
+      <tbody>
+        {% for st, count in report.cases_by_status.items() %}
+        <tr><td><span class="badge status-{{ st }}">{{ st }}</span></td><td><strong>{{ count }}</strong></td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="card" style="margin-top: 1.25rem;">
+  <h3 style="margin-top: 0;">Items Needing Attention ({{ report.attention_items|length }})</h3>
+  {% if report.attention_items %}
+  <table>
+    <thead>
+      <tr>
+        <th>Case</th>
+        <th>Severity</th>
+        <th>Rule</th>
+        <th>Entity</th>
+        <th>Triage</th>
+        <th>Effective Verdict</th>
+        <th>Summary</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in report.attention_items %}
+      <tr>
+        <td><a href="/cases/{{ item.case_id }}">#{{ item.case_id }}</a></td>
+        <td><span class="badge sev-{{ item.severity }}">{{ item.severity }}</span></td>
+        <td><code>{{ item.rule_id }}</code></td>
+        <td><code>{{ item.entity }}</code></td>
+        <td>{{ item.triage_state }}</td>
+        <td>{{ item.effective_verdict }}</td>
+        <td>{{ item.summary }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color: var(--muted); margin: 0;">No open high-priority or untriaged items for this date.</p>
+  {% endif %}
+</div>
+
+<div class="two-col">
+  <div class="card">
+    <h3 style="margin-top: 0;">Top Source IPs</h3>
+    {% if report.top_ips %}
+    <table>
+      <thead><tr><th>Source IP</th><th>Event Count</th></tr></thead>
+      <tbody>
+        {% for ip, cnt in report.top_ips %}
+        <tr><td><code>{{ ip }}</code></td><td>{{ cnt }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--muted); margin: 0;">No IP activity recorded for this client on {{ report.report_date.isoformat() }}.</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top: 0;">Top Hosts</h3>
+    {% if report.top_hosts %}
+    <table>
+      <thead><tr><th>Host</th><th>Event Count</th></tr></thead>
+      <tbody>
+        {% for host, cnt in report.top_hosts %}
+        <tr><td><code>{{ host }}</code></td><td>{{ cnt }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p style="color: var(--muted); margin: 0;">No host activity recorded for this client on {{ report.report_date.isoformat() }}.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top: 0;">Analyst Verdict Overrides ({{ report.overrides|length }})</h3>
+  {% if report.overrides %}
+  <table>
+    <thead>
+      <tr>
+        <th>Case</th>
+        <th>Analyst</th>
+        <th>Change</th>
+        <th>Reason</th>
+        <th>Time</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for ov in report.overrides %}
+      <tr>
+        <td><a href="/cases/{{ ov.case_id }}">#{{ ov.case_id }}</a></td>
+        <td>{{ ov.actor }}</td>
+        <td><code>{{ ov.old_value }}</code> &rarr; <code>{{ ov.new_value }}</code></td>
+        <td>{{ ov.reason }}</td>
+        <td>{{ ov.ts }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color: var(--muted); margin: 0;">No analyst verdict overrides recorded for this date.</p>
+  {% endif %}
+</div>
+{% else %}
+<div class="empty">
+  No clients exist yet. Ingest logs first before generating a daily report.
+</div>
+{% endif %}
+{% endblock %}

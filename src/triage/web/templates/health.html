@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}System Health — SOC Triage Console{% endblock %}
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+  <h2 style="margin: 0;">System &amp; Pipeline Health</h2>
+  <a href="/health" class="btn btn-sm">Refresh</a>
+</div>
+
+<div class="grid-kpis">
+  <div class="kpi">
+    <div class="kpi-label">Database ({{ report.db_dialect }})</div>
+    <div class="kpi-value" style="font-size: 1.15rem; color: {% if report.db_ok %}var(--ok){% else %}var(--critical){% endif %};">
+      {% if report.db_ok %}Healthy ({{ report.db_latency_ms }} ms){% else %}Error{% endif %}
+    </div>
+    {% if report.db_error %}
+    <div style="font-size: 0.78rem; color: var(--critical);">{{ report.db_error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">LLM Runtime ({{ report.llm.configured_model }})</div>
+    <div class="kpi-value" style="font-size: 1.15rem; color: {% if report.llm.reachable and report.llm.model_loaded %}var(--ok){% elif report.llm.reachable %}var(--medium){% else %}var(--critical){% endif %};">
+      {% if report.llm.reachable and report.llm.model_loaded %}
+        Ready ({{ report.llm.latency_ms }} ms)
+      {% elif report.llm.reachable %}
+        Reachable (model not pulled)
+      {% else %}
+        Offline / Unreachable
+      {% endif %}
+    </div>
+    {% if report.llm.error %}
+    <div style="font-size: 0.76rem; color: var(--muted); word-break: break-word;">{{ report.llm.error }}</div>
+    {% endif %}
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">Triage Queue Depth</div>
+    <div class="kpi-value" style="font-size: 1.1rem;">
+      {{ report.queue_depth.queued }} queued &middot; {{ report.queue_depth.running }} running
+    </div>
+    <div style="font-size: 0.78rem; color: var(--muted);">
+      {{ report.queue_depth.triaged }} triaged &middot; {{ report.queue_depth.untriaged }} untriaged
+    </div>
+  </div>
+
+  <div class="kpi">
+    <div class="kpi-label">Stored Volume</div>
+    <div class="kpi-value" style="font-size: 1.1rem;">{{ report.counts.events }} events</div>
+    <div style="font-size: 0.78rem; color: var(--muted);">
+      {{ report.counts.alerts }} alerts &middot; {{ report.counts.cases }} cases &middot; {{ report.counts.clients }} clients
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin-top: 0;">Latest Agent Run</h3>
+  {% if report.last_run %}
+  <div style="font-size: 0.9rem;">
+    <strong>Run #{{ report.last_run.id }}</strong> (<a href="/cases/{{ report.last_run.case_id }}/trace">Case #{{ report.last_run.case_id }}</a>) &middot;
+    Status: <span class="badge {% if report.last_run.status == 'completed' %}state-triaged{% else %}sev-critical{% endif %}">{{ report.last_run.status }}</span> &middot;
+    Model: <code>{{ report.last_run.model }}</code> &middot;
+    Latency: {{ report.last_run.duration_ms or 0 }} ms &middot;
+    Started: {{ report.last_run.started_at }}
+    {% if report.last_run.error %}
+    <div class="alert-banner banner-err" style="margin-top: 0.6rem; margin-bottom: 0;">{{ report.last_run.error }}</div>
+    {% endif %}
+  </div>
+  {% else %}
+  <p style="color: var(--muted); margin: 0;">No agent triage runs recorded yet.</p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin-top: 0;">Log Sources &amp; Ingestion Status</h3>
+  {% if report.sources %}
+  <table>
+    <thead>
+      <tr>
+        <th>Client</th>
+        <th>Host</th>
+        <th>Type</th>
+        <th>Source Path</th>
+        <th>Lines OK</th>
+        <th>Lines Failed</th>
+        <th>Byte Offset</th>
+        <th>Last Event (UTC)</th>
+        <th>Age / Lag</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for src in report.sources %}
+      <tr>
+        <td>{{ src.client_name }}</td>
+        <td><code>{{ src.host }}</code></td>
+        <td><code>{{ src.source_type }}</code></td>
+        <td><code>{{ src.path }}</code></td>
+        <td>{{ src.lines_ok }}</td>
+        <td style="color: {% if src.lines_failed > 0 %}var(--medium){% else %}var(--text){% endif %};">{{ src.lines_failed }}</td>
+        <td>{{ src.byte_offset }}</td>
+        <td>{{ src.last_event_at }}</td>
+        <td>{{ src.lag_display }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty">
+    No log sources registered yet. Run <code>socctl ingest --path sample</code> to begin ingesting logs.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
