@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign In — SOC Triage Console{% endblock %}
+{% block content %}
+<div style="max-width: 400px; margin: 3rem auto; background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem;">
+  <h2 style="margin-top: 0;">Analyst Sign In</h2>
+  {% if error %}
+  <div style="background: rgba(239, 68, 68, 0.15); border: 1px solid var(--critical); color: #fecaca; padding: 0.65rem 0.8rem; border-radius: 4px; margin-bottom: 1rem; font-size: 0.9rem;">
+    {{ error }}
+  </div>
+  {% endif %}
+  <form method="post" action="/login">
+    <input type="hidden" name="next_url" value="{{ next_url }}" />
+    <div style="margin-bottom: 1rem;">
+      <label for="username" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.3rem;">Username</label>
+      <input id="username" name="username" type="text" required autofocus value="{{ username }}" style="width: 100%; padding: 0.55rem 0.7rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px;" />
+    </div>
+    <div style="margin-bottom: 1.25rem;">
+      <label for="password" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.3rem;">Password</label>
+      <input id="password" name="password" type="password" required style="width: 100%; padding: 0.55rem 0.7rem; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px;" />
+    </div>
+    <button type="submit" style="width: 100%; padding: 0.65rem; background: var(--accent); color: #0f172a; font-weight: 600; border: none; border-radius: 4px; cursor: pointer;">
+      Sign In
+    </button>
+  </form>
+</div>
+{% endblock %}

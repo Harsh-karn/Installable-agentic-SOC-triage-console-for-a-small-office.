@@ -15,6 +15,7 @@ from triage.config import get_settings
 from triage.db import create_db_engine, create_session_factory, session_scope
 from triage.ingest.watcher import ingest_directory
 from triage.rules.engine import evaluate_rules
+from triage.web.auth import ensure_user
 
 
 def run_migrations() -> None:
@@ -105,6 +106,29 @@ def cmd_triage(case_id: int | None = None, limit: int | None = None) -> None:
     engine.dispose()
 
 
+def cmd_create_user(username: str, password: str, role: str) -> None:
+    settings = get_settings()
+    engine = create_db_engine(settings.effective_database_url, echo=settings.database.echo)
+    factory = create_session_factory(engine)
+    with session_scope(factory) as session:
+        user = ensure_user(session, username=username, password=password, role=role)
+        user_id = user.id
+    engine.dispose()
+    print(f"User '{username}' (id={user_id}, role={role}) ready.")
+
+
+def cmd_create_admin() -> None:
+    settings = get_settings()
+    pw = (
+        settings.secrets.admin_password.get_secret_value()
+        if settings.secrets.admin_password is not None
+        else ""
+    )
+    if not pw:
+        raise SystemExit("ADMIN_PASSWORD must be set in .env or environment to create admin.")
+    cmd_create_user(settings.secrets.admin_username, pw, "admin")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="socctl", description="SOC Triage Console CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -120,6 +144,13 @@ def main() -> None:
     triage_p.add_argument("--case-id", type=int, default=None, help="Retry/triage a single case ID")
     triage_p.add_argument("--limit", type=int, default=None, help="Max queued cases to process")
 
+    sub.add_parser("create-admin", help="Create initial admin user from ADMIN_USERNAME/PASSWORD")
+
+    user_p = sub.add_parser("create-user", help="Create an analyst/admin user")
+    user_p.add_argument("--username", required=True)
+    user_p.add_argument("--password", required=True)
+    user_p.add_argument("--role", default="analyst", choices=["analyst", "admin"])
+
     args = parser.parse_args()
     if args.command == "migrate":
         run_migrations()
@@ -131,6 +162,10 @@ def main() -> None:
         cmd_rules_run()
     elif args.command == "triage":
         cmd_triage(case_id=args.case_id, limit=args.limit)
+    elif args.command == "create-admin":
+        cmd_create_admin()
+    elif args.command == "create-user":
+        cmd_create_user(args.username, args.password, args.role)
 
 
 if __name__ == "__main__":

@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from fastapi.responses import HTMLResponse
 from sqlalchemy import select
 
-from triage.models import Alert, Case, Client
+from triage.models import Alert, Case, Client, User
+from triage.web.auth import require_html_user
 
 router = APIRouter()
 
 
 @router.get("/alerts", response_class=HTMLResponse)
-def list_alerts(request: Request) -> HTMLResponse:
+def list_alerts(request: Request, user: User = Depends(require_html_user)) -> HTMLResponse:
     templates = request.app.state.templates
     factory = request.app.state.session_factory
 
@@ -43,5 +44,9 @@ def list_alerts(request: Request) -> HTMLResponse:
     return templates.TemplateResponse(
         request=request,
         name="alerts.html",
-        context={"alerts": rows},
+        context={
+            "alerts": rows,
+            "current_user": user,
+            "csrf_token": getattr(request.state, "csrf_token", ""),
+        },
     )

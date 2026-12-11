@@ -17,6 +17,7 @@ from triage.ingest.watcher import ingest_directory
 from triage.models import Alert, Case, Client, Event, Source
 from triage.rules.engine import evaluate_rules
 from triage.web.app import create_app
+from triage.web.auth import ensure_user
 
 
 def _setup_db(db_path: Path):
@@ -129,10 +130,29 @@ def test_sample_e2e_ingest_rules_and_web_alerts(tmp_path: Path) -> None:
     db_path = tmp_path / "e2e.db"
     db_url, engine, factory = _setup_db(db_path)
 
-    # Empty state first
-    settings = Settings.model_validate({"database": {"sqlite_path": str(db_path)}})
+    # Unauthenticated /alerts redirects to /login; /api/healthz stays reachable
+    settings = Settings.model_validate(
+        {
+            "database": {"sqlite_path": str(db_path)},
+            "agent": {"worker_enabled": False},
+        }
+    )
     app = create_app(settings=settings)
     client = TestClient(app)
+
+    r_anon = client.get("/alerts", follow_redirects=False)
+    assert r_anon.status_code == 303
+    assert r_anon.headers["location"].startswith("/login")
+
+    with session_scope(factory) as session:
+        ensure_user(session, username="analyst1", password="secret-password", role="analyst")
+
+    r_login = client.post(
+        "/login",
+        data={"username": "analyst1", "password": "secret-password", "next_url": "/alerts"},
+        follow_redirects=False,
+    )
+    assert r_login.status_code == 303
 
     r_empty = client.get("/alerts")
     assert r_empty.status_code == 200

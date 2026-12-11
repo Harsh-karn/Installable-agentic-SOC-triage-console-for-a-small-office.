@@ -1,19 +1,23 @@
-"""FastAPI application factory with background triage worker lifespan."""
+"""FastAPI application factory with auth, case routes, and background triage worker."""
 
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from pathlib import Path
+from urllib.parse import quote
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.responses import RedirectResponse
 from fastapi.templating import Jinja2Templates
 
 from triage.agent.worker import TriageWorker
 from triage.config import Settings, get_settings
 from triage.db import create_db_engine, create_session_factory
+from triage.web.auth import AuthRedirect, LoginRateLimiter
 from triage.web.routes.alerts import router as alerts_router
+from triage.web.routes.auth import router as auth_router
+from triage.web.routes.cases import router as cases_router
 
 _TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
 
@@ -43,14 +47,25 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = session_factory
     app.state.templates = templates
     app.state.worker = worker
+    app.state.login_limiter = LoginRateLimiter()
+
+    @app.exception_handler(AuthRedirect)
+    async def _handle_auth_redirect(_request: Request, exc: AuthRedirect) -> RedirectResponse:
+        target = quote(exc.next_url, safe="/?=&")
+        return RedirectResponse(
+            url=f"/login?next={target}",
+            status_code=status.HTTP_303_SEE_OTHER,
+        )
 
     @app.get("/", include_in_schema=False)
     def root() -> RedirectResponse:
-        return RedirectResponse(url="/alerts", status_code=302)
+        return RedirectResponse(url="/alerts", status_code=status.HTTP_302_FOUND)
 
     @app.get("/api/healthz")
     def healthz() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(auth_router)
     app.include_router(alerts_router)
+    app.include_router(cases_router)
     return app

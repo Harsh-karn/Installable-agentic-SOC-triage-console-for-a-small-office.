@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token or '' }}" />
   <title>{% block title %}SOC Triage Console{% endblock %}</title>
   <style>
     :root {
@@ -32,6 +33,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 1rem;
     }
     header h1 {
       margin: 0;
@@ -39,6 +41,17 @@
       font-weight: 600;
       color: var(--accent);
     }
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+    nav a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    nav a:hover { color: var(--accent); }
     main {
       max-width: 1200px;
       margin: 1.5rem auto;
@@ -91,7 +104,13 @@
   <header>
     <h1>SOC Triage Console</h1>
     <nav>
-      <a href="/alerts" style="color: var(--text); text-decoration: none;">Alerts</a>
+      {% if current_user %}
+      <a href="/alerts">Alerts</a>
+      <span style="color: var(--muted); font-size: 0.85rem;">{{ current_user.username }} ({{ current_user.role }})</span>
+      <form method="post" action="/logout" style="margin: 0;">
+        <button type="submit" style="background: transparent; border: 1px solid var(--border); color: var(--text); padding: 0.25rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Sign out</button>
+      </form>
+      {% endif %}
     </nav>
   </header>
   <main>
