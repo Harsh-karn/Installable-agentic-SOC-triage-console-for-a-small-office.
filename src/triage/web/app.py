@@ -1,4 +1,4 @@
-"""FastAPI application factory with auth, case routes, and background triage worker."""
+"""FastAPI application factory with auth, case routes, static assets, and worker."""
 
 from __future__ import annotations
 
@@ -9,6 +9,7 @@ from urllib.parse import quote
 
 from fastapi import FastAPI, Request, status
 from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from triage.agent.worker import TriageWorker
@@ -18,8 +19,11 @@ from triage.web.auth import AuthRedirect, LoginRateLimiter
 from triage.web.routes.alerts import router as alerts_router
 from triage.web.routes.auth import router as auth_router
 from triage.web.routes.cases import router as cases_router
+from triage.web.routes.evidence import router as evidence_router
 
-_TEMPLATES_DIR = Path(__file__).resolve().parent / "templates"
+_WEB_DIR = Path(__file__).resolve().parent
+_TEMPLATES_DIR = _WEB_DIR / "templates"
+_STATIC_DIR = _WEB_DIR / "static"
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -49,6 +53,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.worker = worker
     app.state.login_limiter = LoginRateLimiter()
 
+    app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
     @app.exception_handler(AuthRedirect)
     async def _handle_auth_redirect(_request: Request, exc: AuthRedirect) -> RedirectResponse:
         target = quote(exc.next_url, safe="/?=&")
@@ -68,4 +74,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth_router)
     app.include_router(alerts_router)
     app.include_router(cases_router)
+    app.include_router(evidence_router)
     return app

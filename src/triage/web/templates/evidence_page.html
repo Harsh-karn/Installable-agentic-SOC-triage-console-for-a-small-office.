@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Evidence #{{ target.id }} — SOC Triage Console{% endblock %}
+{% block content %}
+<div style="margin-bottom: 1rem;">
+  <a href="/alerts">&larr; Back to Queue</a>
+  <h2 style="margin: 0.25rem 0 0;">Evidence Event #{{ target.id }}</h2>
+</div>
+<div class="card">
+  {% include "partials/evidence_drawer.html" %}
+</div>
+{% endblock %}

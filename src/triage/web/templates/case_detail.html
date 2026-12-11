@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block title %}Case #{{ case.id }} — SOC Triage Console{% endblock %}
+{% block content %}
+<div style="margin-bottom: 0.9rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+  <div>
+    <a href="/alerts">&larr; Back to Queue</a>
+    <h2 style="margin: 0.25rem 0 0;">
+      Case #{{ case.id }} &middot; <span>{{ rule_title }}</span>
+    </h2>
+    <div style="color: var(--muted); font-size: 0.88rem;">
+      Client: <strong>{{ client.name }}</strong> ({{ client.timezone }}) &middot;
+      Entity: <code>{{ alert.entity }}</code> &middot;
+      Rule: <code>{{ alert.rule_id }}</code> &middot;
+      Window: {{ alert.window_start.strftime("%Y-%m-%d %H:%M:%S UTC") }} &ndash; {{ alert.window_end.strftime("%Y-%m-%d %H:%M:%S UTC") }}
+    </div>
+  </div>
+  <div style="display: flex; gap: 0.5rem; align-items: center;">
+    <span class="badge sev-{{ alert.severity }}">{{ alert.severity }}</span>
+    <span class="badge status-{{ case.status }}">{{ case.status }}</span>
+    <span class="badge state-{{ case.triage_state }}">{{ case.triage_state }}</span>
+    <a href="/cases/{{ case.id }}/trace" class="btn btn-sm">Agent Trace ({{ run_count }})</a>
+  </div>
+</div>
+
+{% if case.triage_state == "untriaged" %}
+<div class="alert-banner banner-warn" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+  <div>
+    <strong>Untriaged (Fallback Active):</strong> Automated model triage could not complete. Inspect the rule evidence below or retry once the LLM runtime is healthy.
+  </div>
+  <form method="post" action="/cases/{{ case.id }}/retry" style="margin: 0;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <button type="submit" class="btn btn-warn btn-sm">Retry Triage</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="two-col">
+  <div>
+    <div class="card">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+        <h3 style="margin: 0;">Triage Summary</h3>
+        <div>
+          {% if case.agent_verdict %}
+          <span class="badge verdict-{{ case.agent_verdict }}">Agent: {{ case.agent_verdict }}</span>
+          {% if case.agent_confidence is not none %}
+          <span style="color: var(--muted); font-size: 0.85rem; margin-left: 0.25rem;">
+            ({{ (case.agent_confidence * 100)|round|int }}% confidence)
+          </span>
+          {% endif %}
+          {% endif %}
+        </div>
+      </div>
+      {% if case.agent_summary %}
+      <p style="margin: 0.35rem 0 0.85rem;">{{ case.agent_summary }}</p>
+      {% else %}
+      <p style="color: var(--muted); margin: 0.35rem 0 0.85rem;">
+        Triage is currently <strong>{{ case.triage_state }}</strong>. Refresh shortly or click Retry Triage if needed.
+      </p>
+      {% endif %}
+
+      {% if case.next_steps %}
+      <h4 style="margin: 0.75rem 0 0.35rem; font-size: 0.9rem; color: var(--muted);">Suggested Next Steps</h4>
+      <ul style="margin: 0; padding-left: 1.2rem;">
+        {% for step in case.next_steps %}
+        <li>{{ step }}</li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top: 0;">Investigation Timeline &amp; Cited Evidence</h3>
+      {% if case.timeline %}
+      <ol style="margin: 0; padding-left: 1.2rem;">
+        {% for item in case.timeline %}
+        <li style="margin-bottom: 0.85rem;">
+          <div style="font-size: 0.8rem; color: var(--muted);">{{ item.ts }}</div>
+          <div>{{ item.text }}</div>
+          {% if item.evidence %}
+          <div style="margin-top: 0.25rem;">
+            {% for eid in item.evidence %}
+            <button type="button" class="chip" onclick="openEvidenceDrawer({{ eid }})">Event #{{ eid }}</button>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div style="font-size: 0.78rem; color: var(--muted); margin-top: 0.2rem;">No verified event citations on this step.</div>
+          {% endif %}
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <p style="color: var(--muted); margin: 0;">No agent timeline recorded yet.</p>
+      {% endif %}
+
+      {% if alert.evidence_event_ids %}
+      <hr style="border: 0; border-top: 1px solid var(--border); margin: 1rem 0;" />
+      <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 0.35rem;">Rule Match Raw Events ({{ alert.evidence_event_ids|length }}):</div>
+      <div>
+        {% for eid in alert.evidence_event_ids %}
+        <button type="button" class="chip" onclick="openEvidenceDrawer({{ eid }})">Event #{{ eid }}</button>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab-btn="comments" onclick="switchTab('comments')">
+          Comments ({{ comments|length }})
+        </button>
+        <button type="button" class="tab-btn" data-tab-btn="history" onclick="switchTab('history')">
+          Audit History ({{ history|length }})
+        </button>
+      </div>
+
+      <div data-tab-panel="comments" class="tab-panel">
+        {% if comments %}
+        {% for c in comments %}
+        <div style="border-bottom: 1px solid var(--border); padding: 0.6rem 0;">
+          <div style="font-size: 0.8rem; color: var(--muted);">
+            <strong>{{ c.author }}</strong> &middot; {{ c.ts }}
+          </div>
+          <div style="margin-top: 0.2rem; white-space: pre-wrap;">{{ c.body }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="color: var(--muted); margin-top: 0;">No analyst comments yet.</p>
+        {% endif %}
+
+        <form method="post" action="/cases/{{ case.id }}/comment" style="margin-top: 0.85rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <label for="comment-body" style="display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.3rem;">Add Analyst Note</label>
+          <textarea id="comment-body" name="body" rows="3" required placeholder="Document investigation findings..."></textarea>
+          <button type="submit" class="btn btn-primary btn-sm" style="margin-top: 0.5rem;">Post Comment</button>
+        </form>
+      </div>
+
+      <div data-tab-panel="history" class="tab-panel hidden">
+        {% if history %}
+        <table>
+          <thead>
+            <tr>
+              <th>Time (UTC)</th>
+              <th>Actor</th>
+              <th>Action</th>
+              <th>Change</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for h in history %}
+            <tr>
+              <td style="white-space: nowrap;">{{ h.ts }}</td>
+              <td>{{ h.actor }}</td>
+              <td><code>{{ h.action }}</code></td>
+              <td><code>{{ h.field }}</code>: {{ h.old_value }} &rarr; {{ h.new_value }}</td>
+              <td>{{ h.reason }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <p style="color: var(--muted); margin: 0;">No audit history recorded.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <h3 style="margin-top: 0;">Analyst Decision</h3>
+      <div style="margin-bottom: 0.85rem; font-size: 0.9rem;">
+        <div><strong>Current Analyst Verdict:</strong>
+          {% if case.analyst_verdict %}
+          <span class="badge verdict-{{ case.analyst_verdict }}">{{ case.analyst_verdict }}</span>
+          {% else %}
+          <span style="color: var(--muted);">Pending decision</span>
+          {% endif %}
+        </div>
+        <div style="margin-top: 0.35rem;"><strong>Assignee:</strong> {{ assignee_name }}</div>
+      </div>
+
+      {% if case.agent_verdict in verdicts %}
+      <form method="post" action="/cases/{{ case.id }}/accept" style="margin-bottom: 1rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="note" value="Accepted agent suggestion" />
+        <button type="submit" class="btn btn-primary" style="width: 100%;">
+          Accept Agent Verdict ({{ case.agent_verdict }})
+        </button>
+      </form>
+      {% endif %}
+
+      <form method="post" action="/cases/{{ case.id }}/override" style="border-top: 1px solid var(--border); padding-top: 0.85rem; margin-bottom: 1rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.45rem;">Override Verdict (reason required)</div>
+        <select name="verdict" style="width: 100%; margin-bottom: 0.5rem;" required>
+          {% for v in verdicts %}
+          <option value="{{ v }}" {% if case.analyst_verdict == v %}selected{% endif %}>{{ v }}</option>
+          {% endfor %}
+        </select>
+        <input type="text" name="reason" required placeholder="Why are you overriding?" style="width: 100%; margin-bottom: 0.5rem;" />
+        <button type="submit" class="btn" style="width: 100%;">Save Override</button>
+      </form>
+
+      <form method="post" action="/cases/{{ case.id }}/assign" style="border-top: 1px solid var(--border); padding-top: 0.85rem; margin-bottom: 1rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.45rem;">Assign Case</div>
+        <select name="assignee_id" style="width: 100%; margin-bottom: 0.5rem;">
+          <option value="">Unassigned</option>
+          {% for a in analysts %}
+          <option value="{{ a.id }}" {% if case.assignee_id == a.id %}selected{% endif %}>{{ a.username }} ({{ a.role }})</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="btn" style="width: 100%;">Update Assignee</button>
+      </form>
+
+      {% if case.status != "closed" %}
+      <form method="post" action="/cases/{{ case.id }}/close" style="border-top: 1px solid var(--border); padding-top: 0.85rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.45rem;">Close Case</div>
+        <select name="close_reason" style="width: 100%; margin-bottom: 0.5rem;" required>
+          {% for r in close_reasons %}
+          <option value="{{ r }}">{{ r }}</option>
+          {% endfor %}
+        </select>
+        <textarea name="close_note" rows="2" required placeholder="Closing note..." style="margin-bottom: 0.5rem;"></textarea>
+        <button type="submit" class="btn btn-danger" style="width: 100%;">Close Case</button>
+      </form>
+      {% else %}
+      <div style="border-top: 1px solid var(--border); padding-top: 0.85rem;">
+        <div style="font-weight: 600; font-size: 0.88rem; margin-bottom: 0.3rem;">Closed Details</div>
+        <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.6rem;">
+          Reason: <code>{{ case.close_reason }}</code><br />
+          Note: {{ case.close_note }}
+        </div>
+        <form method="post" action="/cases/{{ case.id }}/reopen">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <input type="hidden" name="reason" value="Reopened from console" />
+          <button type="submit" class="btn btn-sm" style="width: 100%;">Reopen Case</button>
+        </form>
+      </div>
+      {% endif %}
+
+      {% if case.triage_state != "running" %}
+      <form method="post" action="/cases/{{ case.id }}/retry" style="border-top: 1px solid var(--border); padding-top: 0.85rem; margin-top: 0.85rem;">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <button type="submit" class="btn btn-sm" style="width: 100%;">Re-run Automated Triage</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

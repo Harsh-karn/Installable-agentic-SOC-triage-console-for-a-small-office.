@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+{% block title %}Agent Trace — Case #{{ case.id }}{% endblock %}
+{% block content %}
+<div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+  <div>
+    <a href="/cases/{{ case.id }}">&larr; Back to Case #{{ case.id }}</a>
+    <h2 style="margin: 0.25rem 0 0;">Agent Execution Trace &middot; Case #{{ case.id }}</h2>
+    {% if alert %}
+    <div style="color: var(--muted); font-size: 0.88rem;">Rule: <code>{{ alert.rule_id }}</code> &middot; Entity: <code>{{ alert.entity }}</code></div>
+    {% endif %}
+  </div>
+  {% if runs|length > 1 %}
+  <form method="get" action="/cases/{{ case.id }}/trace" style="display: flex; gap: 0.4rem; align-items: center;">
+    <label for="run_id" style="font-size: 0.82rem; color: var(--muted);">Run:</label>
+    <select id="run_id" name="run_id" onchange="this.form.submit()">
+      {% for r in runs %}
+      <option value="{{ r.id }}" {% if selected_run and r.id == selected_run.id %}selected{% endif %}>
+        Run #{{ r.id }} ({{ r.status }} &middot; {{ r.started_at.strftime("%Y-%m-%d %H:%M:%S") }})
+      </option>
+      {% endfor %}
+    </select>
+  </form>
+  {% endif %}
+</div>
+
+{% if selected_run %}
+<div class="grid-kpis">
+  <div class="kpi">
+    <div class="kpi-label">Run Status / Model</div>
+    <div class="kpi-value" style="font-size: 1.05rem;">{{ selected_run.status }} &middot; <code>{{ selected_run.model }}</code></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Duration</div>
+    <div class="kpi-value">{{ selected_run.duration_ms or 0 }} ms</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Tool Calls</div>
+    <div class="kpi-value">{{ selected_run.tool_calls }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Tokens (Prompt / Completion)</div>
+    <div class="kpi-value" style="font-size: 1.15rem;">
+      {{ selected_run.prompt_tokens or 0 }} / {{ selected_run.completion_tokens or 0 }}
+    </div>
+  </div>
+</div>
+
+{% if selected_run.error %}
+<div class="alert-banner banner-err">
+  <strong>Run Error:</strong> {{ selected_run.error }}
+</div>
+{% endif %}
+
+{% for step in steps %}
+<div class="card">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+    <div>
+      <strong>Step {{ step.idx }}</strong>
+      <span class="badge status-open" style="margin-left: 0.35rem;">{{ step.role }}</span>
+      {% if step.tool_name %}
+      <code style="margin-left: 0.35rem;">{{ step.tool_name }}</code>
+      {% endif %}
+    </div>
+    {% if step.duration_ms is not none %}
+    <span style="color: var(--muted); font-size: 0.8rem;">{{ step.duration_ms }} ms</span>
+    {% endif %}
+  </div>
+
+  {% if step.tool_args_json %}
+  <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem;">Tool Arguments:</div>
+  <pre class="trace-pre">{{ step.tool_args_json }}</pre>
+  {% endif %}
+
+  {% if step.tool_result_json %}
+  <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem;">Tool Result:</div>
+  <pre class="trace-pre">{{ step.tool_result_json }}</pre>
+  {% if step.event_ids %}
+  <div style="margin-top: 0.45rem;">
+    <span style="font-size: 0.78rem; color: var(--muted);">Returned Evidence:</span>
+    {% for eid in step.event_ids %}
+    <button type="button" class="chip" onclick="openEvidenceDrawer({{ eid }})">Event #{{ eid }}</button>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% elif step.content %}
+  <pre class="trace-pre">{{ step.content }}</pre>
+  {% endif %}
+</div>
+{% endfor %}
+{% else %}
+<div class="empty">
+  No agent runs recorded for this case yet. It may still be queued or running.
+</div>
+{% endif %}
+{% endblock %}

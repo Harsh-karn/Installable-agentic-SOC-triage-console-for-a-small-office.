@@ -1,0 +1,22 @@
+<div style="margin-bottom: 0.85rem; font-size: 0.86rem;">
+  <div><strong>Event ID:</strong> #{{ target.id }} &middot; <strong>Type:</strong> <code>{{ target.event_type }}</code></div>
+  <div><strong>Timestamp (UTC):</strong> {{ target.ts_utc.strftime("%Y-%m-%d %H:%M:%S UTC") }}</div>
+  <div><strong>Client / Host:</strong> {{ client.name if client else "-" }} / <code>{{ target.host }}</code></div>
+  <div><strong>Source:</strong> <code>{{ source.path if source else "-" }}</code> (line {{ target.line_no }})</div>
+  <div>
+    <strong>User:</strong> <code>{{ target.user or "-" }}</code> &middot;
+    <strong>Src IP:</strong> <code>{{ target.src_ip or "-" }}</code> &middot;
+    <strong>Process:</strong> <code>{{ target.process or "-" }}</code>
+    {% if target.pid is not none %}(PID {{ target.pid }}, PPID {{ target.ppid }}){% endif %}
+  </div>
+</div>
+
+<div style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.35rem;">Raw Log Context (&plusmn;{{ context_lines|length // 2 }} lines):</div>
+<div class="log-snippet">
+  {% for row in context_lines %}
+  <div class="log-line {% if row.is_target %}highlighted{% endif %}">
+    <span class="log-ln">{{ row.line_no }}</span>
+    <span>{{ row.raw_line }}</span>
+  </div>
+  {% endfor %}
+</div>

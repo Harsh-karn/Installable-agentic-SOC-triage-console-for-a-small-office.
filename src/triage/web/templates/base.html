@@ -5,110 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token or '' }}" />
   <title>{% block title %}SOC Triage Console{% endblock %}</title>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --critical: #ef4444;
-      --high: #f97316;
-      --medium: #eab308;
-      --low: #22c55e;
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-    header {
-      background: var(--panel);
-      border-bottom: 1px solid var(--border);
-      padding: 0.85rem 1.5rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-    }
-    header h1 {
-      margin: 0;
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: var(--accent);
-    }
-    nav {
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-    }
-    nav a {
-      color: var(--text);
-      text-decoration: none;
-      font-size: 0.9rem;
-    }
-    nav a:hover { color: var(--accent); }
-    main {
-      max-width: 1200px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      font-size: 0.9rem;
-    }
-    th, td {
-      padding: 0.65rem 0.8rem;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-    th {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.8rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .badge {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      text-transform: uppercase;
-    }
-    .sev-critical { background: rgba(239, 68, 68, 0.2); color: var(--critical); }
-    .sev-high { background: rgba(249, 115, 22, 0.2); color: var(--high); }
-    .sev-medium { background: rgba(234, 179, 8, 0.2); color: var(--medium); }
-    .sev-low { background: rgba(34, 197, 94, 0.2); color: var(--low); }
-    .empty {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 2rem;
-      text-align: center;
-      color: var(--muted);
-    }
-  </style>
+  <link rel="stylesheet" href="/static/app.css" />
 </head>
 <body>
   <header>
     <h1>SOC Triage Console</h1>
     <nav>
       {% if current_user %}
-      <a href="/alerts">Alerts</a>
+      <a href="/alerts">Queue</a>
+      <a href="/health">Health</a>
+      <a href="/reports/daily">Daily Report</a>
       <span style="color: var(--muted); font-size: 0.85rem;">{{ current_user.username }} ({{ current_user.role }})</span>
       <form method="post" action="/logout" style="margin: 0;">
-        <button type="submit" style="background: transparent; border: 1px solid var(--border); color: var(--text); padding: 0.25rem 0.6rem; border-radius: 4px; cursor: pointer; font-size: 0.8rem;">Sign out</button>
+        <button type="submit" class="btn btn-sm">Sign out</button>
       </form>
       {% endif %}
     </nav>
@@ -116,5 +25,17 @@
   <main>
     {% block content %}{% endblock %}
   </main>
+
+  <div id="evidence-drawer" class="drawer-backdrop" onclick="if (event.target === this) closeEvidenceDrawer()">
+    <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Evidence Viewer">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
+        <h3 style="margin: 0;">Log Evidence Viewer</h3>
+        <button type="button" class="btn btn-sm" onclick="closeEvidenceDrawer()">Close (Esc)</button>
+      </div>
+      <div id="evidence-drawer-body"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
 </body>
 </html>

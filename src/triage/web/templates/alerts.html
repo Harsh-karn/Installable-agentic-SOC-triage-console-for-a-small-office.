@@ -1,38 +1,149 @@
 {% extends "base.html" %}
-{% block title %}Alerts — SOC Triage Console{% endblock %}
+{% block title %}Alert & Case Queue — SOC Triage Console{% endblock %}
 {% block content %}
-<h2>Alert Queue</h2>
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+  <h2 style="margin: 0;">Alert &amp; Case Queue</h2>
+  <a href="/reports/daily" class="btn">Daily Client Report</a>
+</div>
+
+<div class="grid-kpis">
+  <div class="kpi">
+    <div class="kpi-label">Total Cases</div>
+    <div class="kpi-value">{{ kpis.total }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Open / Active</div>
+    <div class="kpi-value">{{ kpis.open }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Untriaged (Needs Attention)</div>
+    <div class="kpi-value" style="color: {% if kpis.untriaged > 0 %}var(--medium){% else %}var(--text){% endif %};">{{ kpis.untriaged }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Critical / High Alerts</div>
+    <div class="kpi-value" style="color: var(--high);">{{ kpis.high_crit }}</div>
+  </div>
+</div>
+
+<form method="get" action="/alerts" class="filter-bar">
+  <div class="field-group">
+    <label for="client_id">Client</label>
+    <select id="client_id" name="client_id">
+      <option value="">All clients</option>
+      {% for c in clients %}
+      <option value="{{ c.id }}" {% if filters.client_id == (c.id|string) %}selected{% endif %}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field-group">
+    <label for="status_filter">Case Status</label>
+    <select id="status_filter" name="status_filter">
+      <option value="">All statuses</option>
+      {% for st in ["open", "in_progress", "closed"] %}
+      <option value="{{ st }}" {% if filters.status_filter == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field-group">
+    <label for="severity">Severity</label>
+    <select id="severity" name="severity">
+      <option value="">All severities</option>
+      {% for sev in ["critical", "high", "medium", "low"] %}
+      <option value="{{ sev }}" {% if filters.severity == sev %}selected{% endif %}>{{ sev }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field-group">
+    <label for="triage_state">Triage State</label>
+    <select id="triage_state" name="triage_state">
+      <option value="">All states</option>
+      {% for ts in ["queued", "running", "triaged", "untriaged"] %}
+      <option value="{{ ts }}" {% if filters.triage_state == ts %}selected{% endif %}>{{ ts }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field-group">
+    <label for="assignee_id">Assignee</label>
+    <select id="assignee_id" name="assignee_id">
+      <option value="">Anyone</option>
+      <option value="unassigned" {% if filters.assignee_id == "unassigned" %}selected{% endif %}>Unassigned</option>
+      {% for a in analysts %}
+      <option value="{{ a.id }}" {% if filters.assignee_id == (a.id|string) %}selected{% endif %}>{{ a.username }}</option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="field-group">
+    <label for="sort">Sort</label>
+    <select id="sort" name="sort">
+      <option value="severity" {% if filters.sort == "severity" %}selected{% endif %}>Severity (High first)</option>
+      <option value="time_desc" {% if filters.sort == "time_desc" %}selected{% endif %}>Newest first</option>
+      <option value="time_asc" {% if filters.sort == "time_asc" %}selected{% endif %}>Oldest first</option>
+    </select>
+  </div>
+
+  <button type="submit" class="btn btn-primary">Apply</button>
+  {% if has_filters %}
+  <a href="/alerts" class="btn">Clear</a>
+  {% endif %}
+</form>
+
 {% if alerts %}
 <table>
   <thead>
     <tr>
-      <th>Alert</th>
-      <th>Rule</th>
+      <th>Case</th>
       <th>Severity</th>
+      <th>Rule</th>
       <th>Client</th>
       <th>Entity</th>
+      <th>Triage</th>
+      <th>Agent Verdict</th>
+      <th>Analyst Verdict</th>
+      <th>Status</th>
+      <th>Assignee</th>
       <th>Window End</th>
-      <th>Evidence</th>
-      <th>Case Status</th>
-      <th>Triage State</th>
     </tr>
   </thead>
   <tbody>
     {% for row in alerts %}
     <tr>
-      <td>#{{ row.alert_id }}</td>
-      <td><code>{{ row.rule_id }}</code></td>
+      <td><a href="/cases/{{ row.case_id }}"><strong>#{{ row.case_id }}</strong></a></td>
       <td><span class="badge sev-{{ row.severity }}">{{ row.severity }}</span></td>
+      <td><code>{{ row.rule_id }}</code></td>
       <td>{{ row.client_name }}</td>
       <td><code>{{ row.entity }}</code></td>
-      <td>{{ row.window_end }}</td>
-      <td>{{ row.evidence_count }} events</td>
-      <td>{{ row.case_status }}</td>
-      <td>{{ row.triage_state }}</td>
+      <td><span class="badge state-{{ row.triage_state }}">{{ row.triage_state }}</span></td>
+      <td>
+        {% if row.agent_verdict %}
+        <span class="badge verdict-{{ row.agent_verdict }}">{{ row.agent_verdict }}</span>
+        <span style="color: var(--muted); font-size: 0.78rem;">{{ row.agent_confidence }}</span>
+        {% else %}
+        <span style="color: var(--muted);">-</span>
+        {% endif %}
+      </td>
+      <td>
+        {% if row.analyst_verdict %}
+        <span class="badge verdict-{{ row.analyst_verdict }}">{{ row.analyst_verdict }}</span>
+        {% else %}
+        <span style="color: var(--muted);">Pending</span>
+        {% endif %}
+      </td>
+      <td><span class="badge status-{{ row.case_status }}">{{ row.case_status }}</span></td>
+      <td>{{ row.assignee }}</td>
+      <td style="white-space: nowrap;">{{ row.window_end }}</td>
     </tr>
     {% endfor %}
   </tbody>
 </table>
+{% elif has_filters %}
+<div class="empty">
+  No cases match the active filters. <a href="/alerts">Reset filters</a> to view all cases.
+</div>
 {% else %}
 <div class="empty">
   No alerts found yet. Run <code>socctl ingest --path sample</code> to load logs and evaluate detection rules.
