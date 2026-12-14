@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import HTMLResponse
 from sqlalchemy import case as sa_case
 from sqlalchemy import select
@@ -12,6 +12,11 @@ from triage.web.auth import require_html_user
 
 router = APIRouter()
 
+_ALLOWED_STATUSES = {"", "open", "in_progress", "closed"}
+_ALLOWED_SEVERITIES = {"", "critical", "high", "medium", "low"}
+_ALLOWED_TRIAGE_STATES = {"", "queued", "running", "triaged", "untriaged"}
+_ALLOWED_SORTS = {"severity", "time_desc", "time_asc"}
+
 _SEVERITY_ORDER = sa_case(
     (Alert.severity == "critical", 0),
     (Alert.severity == "high", 1),
@@ -19,6 +24,25 @@ _SEVERITY_ORDER = sa_case(
     (Alert.severity == "low", 3),
     else_=4,
 )
+
+
+def _parse_optional_int(raw: str, field_name: str) -> int | None:
+    val = raw.strip()
+    if not val:
+        return None
+    try:
+        parsed = int(val)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Invalid integer for '{field_name}'.",
+        ) from exc
+    if parsed < 1:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"'{field_name}' must be positive.",
+        )
+    return parsed
 
 
 @router.get("/alerts", response_class=HTMLResponse)
@@ -32,6 +56,24 @@ def list_alerts(
     sort: str = "severity",
     user: User = Depends(require_html_user),
 ) -> HTMLResponse:
+    if status_filter.strip() not in _ALLOWED_STATUSES:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid status_filter."
+        )
+    if severity.strip() not in _ALLOWED_SEVERITIES:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid severity.")
+    if triage_state.strip() not in _ALLOWED_TRIAGE_STATES:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid triage_state.")
+    if sort not in _ALLOWED_SORTS:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid sort.")
+
+    parsed_client_id = _parse_optional_int(client_id, "client_id")
+    parsed_assignee_id = (
+        None
+        if assignee_id.strip() in ("", "unassigned")
+        else _parse_optional_int(assignee_id, "assignee_id")
+    )
+
     templates = request.app.state.templates
     factory = request.app.state.session_factory
 
@@ -46,8 +88,8 @@ def list_alerts(
             .join(Client, Case.client_id == Client.id)
         )
 
-        if client_id.strip():
-            stmt = stmt.where(Case.client_id == int(client_id))
+        if parsed_client_id is not None:
+            stmt = stmt.where(Case.client_id == parsed_client_id)
         if status_filter.strip():
             stmt = stmt.where(Case.status == status_filter.strip())
         if severity.strip():
@@ -56,8 +98,8 @@ def list_alerts(
             stmt = stmt.where(Case.triage_state == triage_state.strip())
         if assignee_id.strip() == "unassigned":
             stmt = stmt.where(Case.assignee_id.is_(None))
-        elif assignee_id.strip():
-            stmt = stmt.where(Case.assignee_id == int(assignee_id))
+        elif parsed_assignee_id is not None:
+            stmt = stmt.where(Case.assignee_id == parsed_assignee_id)
 
         if sort == "time_asc":
             stmt = stmt.order_by(Alert.window_end.asc(), Alert.id.asc())

@@ -21,6 +21,7 @@ from triage.web.routes.auth import router as auth_router
 from triage.web.routes.cases import router as cases_router
 from triage.web.routes.evidence import router as evidence_router
 from triage.web.routes.health import router as health_router
+from triage.web.routes.ingest import router as ingest_router
 from triage.web.routes.reports import router as reports_router
 
 _WEB_DIR = Path(__file__).resolve().parent
@@ -57,6 +58,19 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 
+    @app.middleware("http")
+    async def _security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "same-origin")
+        response.headers.setdefault(
+            "Content-Security-Policy",
+            "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; "
+            "img-src 'self' data:; frame-ancestors 'none'",
+        )
+        return response
+
     @app.exception_handler(AuthRedirect)
     async def _handle_auth_redirect(_request: Request, exc: AuthRedirect) -> RedirectResponse:
         target = quote(exc.next_url, safe="/?=&")
@@ -78,5 +92,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(cases_router)
     app.include_router(evidence_router)
     app.include_router(health_router)
+    app.include_router(ingest_router)
     app.include_router(reports_router)
     return app

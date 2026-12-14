@@ -12,7 +12,7 @@
   {% if runs|length > 1 %}
   <form method="get" action="/cases/{{ case.id }}/trace" style="display: flex; gap: 0.4rem; align-items: center;">
     <label for="run_id" style="font-size: 0.82rem; color: var(--muted);">Run:</label>
-    <select id="run_id" name="run_id" onchange="this.form.submit()">
+    <select id="run_id" name="run_id" data-auto-submit="1">
       {% for r in runs %}
       <option value="{{ r.id }}" {% if selected_run and r.id == selected_run.id %}selected{% endif %}>
         Run #{{ r.id }} ({{ r.status }} &middot; {{ r.started_at.strftime("%Y-%m-%d %H:%M:%S") }})
@@ -78,7 +78,7 @@
   <div style="margin-top: 0.45rem;">
     <span style="font-size: 0.78rem; color: var(--muted);">Returned Evidence:</span>
     {% for eid in step.event_ids %}
-    <button type="button" class="chip" onclick="openEvidenceDrawer({{ eid }})">Event #{{ eid }}</button>
+    <button type="button" class="chip" data-evidence-id="{{ eid }}">Event #{{ eid }}</button>
     {% endfor %}
   </div>
   {% endif %}

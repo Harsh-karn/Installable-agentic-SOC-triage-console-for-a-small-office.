@@ -205,7 +205,7 @@ def test_queue_filters_case_detail_evidence_drawer_and_trace(tmp_path: Path) -> 
     r_c1 = client.get(f"/cases/{ids['case1']}")
     assert r_c1.status_code == 200
     assert "SSH brute-force compromise." in r_c1.text
-    assert f"openEvidenceDrawer({ids['ev']})" in r_c1.text
+    assert f'data-evidence-id="{ids["ev"]}"' in r_c1.text
     assert "&lt;script&gt;alert(2)&lt;/script&gt;" in r_c1.text
     assert "<script>alert(2)</script>" not in r_c1.text
     assert "agent_triaged" in r_c1.text
@@ -237,6 +237,6 @@ def test_queue_filters_case_detail_evidence_drawer_and_trace(tmp_path: Path) -> 
     assert "412 ms" in r_tr.text
     assert "200 / 75" in r_tr.text
     assert "search_logs" in r_tr.text
-    assert re.search(rf"openEvidenceDrawer\({ids['ev']}\)", r_tr.text)
+    assert re.search(rf'data-evidence-id="{ids["ev"]}"', r_tr.text)
 
     app.state.engine.dispose()

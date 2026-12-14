@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Upload Logs — SOC Triage Console{% endblock %}
+{% block content %}
+<div style="max-width: 680px; margin: 0 auto;">
+  <h2 style="margin-top: 0;">Upload &amp; Ingest Log File</h2>
+  <p style="color: var(--muted); font-size: 0.9rem;">
+    Upload a Linux <code>auth.log</code>/<code>syslog</code> or Windows Security export (JSONL / JSON / XML, max 10 MB) to parse, store, and evaluate against detection rules.
+  </p>
+
+  {% if result %}
+  <div class="card" style="border-color: var(--ok);">
+    <strong>Ingestion Complete:</strong> <code>{{ result.filename }}</code> for <strong>{{ result.client }}</strong> (<code>{{ result.host }}</code>)
+    &mdash; Added <strong>{{ result.lines_added }}</strong> event(s),
+    <strong>{{ result.lines_failed }}</strong> failed line(s),
+    and raised <strong>{{ result.alerts_created }}</strong> new alert(s).
+    <div style="margin-top: 0.6rem;">
+      <a href="/alerts" class="btn btn-primary btn-sm">View Alert Queue</a>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="card">
+    <form method="post" action="/ingest" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div style="margin-bottom: 0.85rem;">
+        <label for="client_name" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Client Name (alphanumeric, -, _)</label>
+        <input id="client_name" name="client_name" type="text" required pattern="[A-Za-z0-9_-]{1,64}" placeholder="acme_dental" list="known-clients" style="width: 100%;" />
+        <datalist id="known-clients">
+          {% for c in clients %}
+          <option value="{{ c.name }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; margin-bottom: 0.85rem;">
+        <div>
+          <label for="host" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Host</label>
+          <input id="host" name="host" type="text" required pattern="[A-Za-z0-9._-]{1,128}" placeholder="gw-office-01" style="width: 100%;" />
+        </div>
+        <div>
+          <label for="timezone" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Client Timezone (IANA)</label>
+          <input id="timezone" name="timezone" type="text" required value="UTC" placeholder="America/New_York" style="width: 100%;" />
+        </div>
+      </div>
+
+      <div style="margin-bottom: 0.85rem;">
+        <label for="source_type" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Log Format</label>
+        <select id="source_type" name="source_type" style="width: 100%;">
+          {% for st in allowed_types %}
+          <option value="{{ st }}">{{ st }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div style="margin-bottom: 1.15rem;">
+        <label for="logfile" style="display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 0.25rem;">Log File (.log, .jsonl, .json, .xml, .txt)</label>
+        <input id="logfile" name="logfile" type="file" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Upload &amp; Run Detection Rules</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

@@ -219,7 +219,16 @@ def case_assign(
     user: User = Depends(require_html_user),
 ) -> RedirectResponse:
     require_csrf(request, csrf_token)
-    parsed_assignee = int(assignee_id) if assignee_id.strip() else None
+    raw_assignee = assignee_id.strip()
+    parsed_assignee: int | None = None
+    if raw_assignee:
+        try:
+            parsed_assignee = int(raw_assignee)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid assignee_id.",
+            ) from exc
     try:
         with session_scope(request.app.state.session_factory) as session:
             assign_case(

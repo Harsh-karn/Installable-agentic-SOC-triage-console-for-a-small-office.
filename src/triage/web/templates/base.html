@@ -13,6 +13,7 @@
     <nav>
       {% if current_user %}
       <a href="/alerts">Queue</a>
+      <a href="/ingest">Upload Logs</a>
       <a href="/health">Health</a>
       <a href="/reports/daily">Daily Report</a>
       <span style="color: var(--muted); font-size: 0.85rem;">{{ current_user.username }} ({{ current_user.role }})</span>
@@ -26,11 +27,11 @@
     {% block content %}{% endblock %}
   </main>
 
-  <div id="evidence-drawer" class="drawer-backdrop" onclick="if (event.target === this) closeEvidenceDrawer()">
+  <div id="evidence-drawer" class="drawer-backdrop">
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Evidence Viewer">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
         <h3 style="margin: 0;">Log Evidence Viewer</h3>
-        <button type="button" class="btn btn-sm" onclick="closeEvidenceDrawer()">Close (Esc)</button>
+        <button type="button" class="btn btn-sm" data-drawer-close="1">Close (Esc)</button>
       </div>
       <div id="evidence-drawer-body"></div>
     </div>

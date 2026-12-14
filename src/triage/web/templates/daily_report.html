@@ -35,7 +35,7 @@
     <button type="submit" class="btn btn-primary">Generate</button>
     {% if report %}
     <a href="/reports/daily?client_id={{ selected_client.id }}&report_date={{ report_date_str }}&download=1" class="btn">Download HTML</a>
-    <button type="button" class="btn" onclick="window.print()">Print / Save PDF</button>
+    <button type="button" class="btn" data-print-btn="1">Print / Save PDF</button>
     {% endif %}
   </form>
 </div>

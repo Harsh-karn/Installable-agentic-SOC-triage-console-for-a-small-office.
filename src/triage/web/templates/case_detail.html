@@ -79,7 +79,7 @@
           {% if item.evidence %}
           <div style="margin-top: 0.25rem;">
             {% for eid in item.evidence %}
-            <button type="button" class="chip" onclick="openEvidenceDrawer({{ eid }})">Event #{{ eid }}</button>
+            <button type="button" class="chip" data-evidence-id="{{ eid }}">Event #{{ eid }}</button>
             {% endfor %}
           </div>
           {% else %}
@@ -97,7 +97,7 @@
       <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 0.35rem;">Rule Match Raw Events ({{ alert.evidence_event_ids|length }}):</div>
       <div>
         {% for eid in alert.evidence_event_ids %}
-        <button type="button" class="chip" onclick="openEvidenceDrawer({{ eid }})">Event #{{ eid }}</button>
+        <button type="button" class="chip" data-evidence-id="{{ eid }}">Event #{{ eid }}</button>
         {% endfor %}
       </div>
       {% endif %}
@@ -105,10 +105,10 @@
 
     <div class="card">
       <div class="tabs">
-        <button type="button" class="tab-btn active" data-tab-btn="comments" onclick="switchTab('comments')">
+        <button type="button" class="tab-btn active" data-tab-btn="comments">
           Comments ({{ comments|length }})
         </button>
-        <button type="button" class="tab-btn" data-tab-btn="history" onclick="switchTab('history')">
+        <button type="button" class="tab-btn" data-tab-btn="history">
           Audit History ({{ history|length }})
         </button>
       </div>
