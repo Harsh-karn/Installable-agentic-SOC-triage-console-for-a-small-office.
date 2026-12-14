@@ -1,0 +1,6 @@
+Dec 31 23:45:00 gw-gold-01 sshd[1001]: Failed password for root from 203.0.113.5 port 50001 ssh2
+Dec 31 23:46:00 gw-gold-01 sshd[1002]: Invalid user scanner from 203.0.113.5 port 50002
+Jan  1 00:05:00 gw-gold-01 sshd[1003]: Accepted publickey for ops_svc from 10.10.1.5 port 50003 ssh2
+Jan  1 00:10:00 gw-gold-01 sudo:  intern : TTY=pts/1 ; PWD=/tmp ; USER=root ; COMMAND=/usr/bin/id
+Jan  1 00:11:00 gw-gold-01 systemd[1]: Started Session 42 of user ops_svc.
+CORRUPT_UNPARSEABLE_LINE

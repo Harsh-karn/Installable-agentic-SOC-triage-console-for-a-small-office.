@@ -29,6 +29,7 @@ data/
 logs/
 *.log
 !sample/**/*.log
+!tests/fixtures/*.log
 
 # Release artifacts
 *.zip
