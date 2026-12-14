@@ -52,8 +52,7 @@ def _sanitize_filename(raw_name: str | None) -> str:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=(
-                f"Unsupported file type '{ext or name}'. "
-                "Allowed: .log, .jsonl, .json, .xml, .txt"
+                f"Unsupported file type '{ext or name}'. Allowed: .log, .jsonl, .json, .xml, .txt"
             ),
         )
     return name
