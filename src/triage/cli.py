@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 from datetime import date
 from pathlib import Path
+from urllib.parse import urlparse
 
+import httpx
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import select
@@ -177,6 +180,39 @@ def cmd_report(report_date_str: str, client_name: str | None, out_path: Path | N
         print(f"Wrote daily report: {p}")
 
 
+def cmd_pull_model(model_override: str | None = None) -> None:
+    settings = get_settings()
+    model_name = model_override or settings.llm.model
+    parsed = urlparse(settings.llm.base_url)
+    ollama_root = f"{parsed.scheme}://{parsed.netloc}"
+    pull_url = f"{ollama_root}/api/pull"
+    print(f"Pulling Ollama model '{model_name}' via {pull_url}...")
+
+    last_status = ""
+    with (
+        httpx.Client(
+            timeout=httpx.Timeout(connect=10.0, read=600.0, write=10.0, pool=5.0),
+            trust_env=False,
+        ) as c,
+        c.stream("POST", pull_url, json={"name": model_name, "stream": True}) as resp,
+    ):
+        resp.raise_for_status()
+        for line in resp.iter_lines():
+            if not line:
+                continue
+            try:
+                data = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if err := data.get("error"):
+                raise SystemExit(f"Ollama pull error: {err}")
+            status = str(data.get("status") or "")
+            if status and status != last_status:
+                print(f"  [{model_name}] {status}")
+                last_status = status
+    print(f"Model '{model_name}' is ready.")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="socctl", description="SOC Triage Console CLI")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -204,6 +240,9 @@ def main() -> None:
     rep_p.add_argument("--client", default=None, help="Optional client name")
     rep_p.add_argument("--out", type=Path, default=None, help="Output file or directory")
 
+    pull_p = sub.add_parser("pull-model", help="Pull configured LLM model into Ollama")
+    pull_p.add_argument("--model", default=None, help="Optional model name override")
+
     args = parser.parse_args()
     if args.command == "migrate":
         run_migrations()
@@ -221,6 +260,8 @@ def main() -> None:
         cmd_create_user(args.username, args.password, args.role)
     elif args.command == "report":
         cmd_report(args.date, args.client, args.out)
+    elif args.command == "pull-model":
+        cmd_pull_model(args.model)
 
 
 if __name__ == "__main__":
