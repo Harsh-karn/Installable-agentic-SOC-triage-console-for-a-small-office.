@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Events>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>4688</EventID>
+      <TimeCreated SystemTime="2026-12-14T10:00:00.000Z" />
+      <Computer>WS-GOLD-01</Computer>
+    </System>
+    <EventData>
+      <Data Name="SubjectUserName">m.chen</Data>
+      <Data Name="NewProcessId">0x200</Data>
+      <Data Name="ProcessId">0x100</Data>
+      <Data Name="NewProcessName">C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe</Data>
+      <Data Name="ParentProcessName">C:\Program Files\Microsoft Office\root\Office16\WINWORD.EXE</Data>
+      <Data Name="CommandLine">powershell.exe -enc SQBFAFgA</Data>
+    </EventData>
+  </Event>
+  <Event xmlns="http://schemas.microsoft.com/win/2004/08/events/event">
+    <System>
+      <EventID>1102</EventID>
+      <TimeCreated SystemTime="2026-12-14T10:02:00.000Z" />
+      <Computer>WS-GOLD-01</Computer>
+    </System>
+    <EventData>
+      <Data Name="SubjectUserName">m.chen</Data>
+    </EventData>
+  </Event>
+</Events>
