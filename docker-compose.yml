@@ -32,7 +32,10 @@ services:
   init:
     build: .
     image: soc-triage:0.1.0
+    pull_policy: build
     restart: "no"
+    healthcheck:
+      disable: true
     env_file:
       - path: .env
         required: false
@@ -51,8 +54,12 @@ services:
         if [ "$${LOAD_SAMPLE:-true}" = "true" ]; then socctl ingest --path sample; fi
 
   model-init:
+    build: .
     image: soc-triage:0.1.0
+    pull_policy: build
     restart: "no"
+    healthcheck:
+      disable: true
     env_file:
       - path: .env
         required: false
@@ -66,7 +73,9 @@ services:
     command: ["socctl", "pull-model"]
 
   app:
+    build: .
     image: soc-triage:0.1.0
+    pull_policy: build
     restart: unless-stopped
     env_file:
       - path: .env
