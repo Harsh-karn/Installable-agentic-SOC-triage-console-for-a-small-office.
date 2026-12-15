@@ -30,3 +30,4 @@ erDiagram
 | `agent_steps` | Full replayable prompts & tool calls | `id`, `run_id` (FK), `idx`, `role`, `content`, `tool_name`, `tool_args` (JSON), `tool_result` (JSON), `duration_ms` |
 | `ip_reputation` | Local threat-intel & RFC1918 entries | `id`, `ip_or_cidr` (unique), `category`, `source`, `note` |
 | `users` | Console analyst/admin accounts | `id`, `username` (unique), `password_hash` (Argon2), `role`, `created_at` |
+| `login_attempts` | Persistent failed-login rate-limit window | `id`, `rate_key`, `attempted_at` (indexed `(rate_key, attempted_at)`) |

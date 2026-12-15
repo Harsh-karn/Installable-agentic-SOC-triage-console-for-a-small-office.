@@ -55,7 +55,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = session_factory
     app.state.templates = templates
     app.state.worker = worker
-    app.state.login_limiter = LoginRateLimiter()
+    app.state.login_limiter = LoginRateLimiter(session_factory=session_factory)
 
     app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 

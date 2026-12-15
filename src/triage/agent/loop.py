@@ -189,9 +189,16 @@ def run_triage_agent(
                 raise TimeoutError(
                     f"Agent total run timeout exceeded ({lcfg.run_timeout_seconds}s)"
                 )
+            observed_ids = sorted(allowed_event_ids)[:20]
+            ids_hint = (
+                f" Valid integer event_ids from your tool results: {observed_ids}."
+                if observed_ids
+                else ""
+            )
             force_prompt = (
                 "Tool call limit reached. Do not call any more tools. "
                 "Output ONLY the final JSON verdict now using the evidence already gathered."
+                f"{ids_hint}"
             )
             messages.append({"role": "user", "content": force_prompt})
             steps.append(RecordedStep(idx=len(steps), role="user", content=force_prompt))
@@ -224,12 +231,18 @@ def run_triage_agent(
                     f"Agent total run timeout exceeded ({lcfg.run_timeout_seconds}s)"
                 ) from first_err
 
+            observed_ids = sorted(allowed_event_ids)[:20]
+            ids_hint = (
+                f" Use ONLY integer event_ids from your tool results: {observed_ids}."
+                if observed_ids
+                else ""
+            )
             repair_prompt = (
                 f"Your previous response was invalid ({first_err}). "
                 "Reply with ONLY a valid JSON object (no prose or markdown) with keys: "
                 "verdict ('malicious'|'suspicious'|'benign'), confidence (0.0-1.0), summary, "
                 "timeline (non-empty list of {ts, text, evidence: [<event_id from logs>]}), "
-                "and suggested_next_steps."
+                f"and suggested_next_steps.{ids_hint}"
             )
             messages.append({"role": "assistant", "content": final_raw_text or ""})
             messages.append({"role": "user", "content": repair_prompt})

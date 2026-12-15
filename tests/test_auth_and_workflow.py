@@ -101,6 +101,16 @@ def test_argon2_hashing_and_login_rate_limiter(tmp_path: Path) -> None:
         data={"username": "alice", "password": "alice-password-123", "next_url": "/alerts"},
     )
     assert blocked.status_code == 429
+
+    # Lockout persists across an app restart against the same database
+    restarted_app = create_app(settings=app.state.settings)
+    restarted_client = TestClient(restarted_app)
+    still_blocked = restarted_client.post(
+        "/login",
+        data={"username": "alice", "password": "alice-password-123", "next_url": "/alerts"},
+    )
+    assert still_blocked.status_code == 429
+    restarted_app.state.engine.dispose()
     engine.dispose()
 
 

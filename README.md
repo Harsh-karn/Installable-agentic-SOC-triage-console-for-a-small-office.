@@ -152,5 +152,4 @@ rm -f .env config.yaml
 
 - **No automated response actions:** By design, the console proposes verdicts and next steps for human analysts; it never blocks IPs or kills processes.
 - **Linux process trees:** Linux `auth.log`/`syslog` lines do not include full `pid`/`ppid` process creation trees like Windows Event ID `4688`; `process_tree` explicitly reports this limitation on Linux hosts.
-- **In-memory login rate limiter:** Failed-login throttling (`429` after 10 failures) lives in process memory and resets on app restart.
-- **Accuracy baseline note:** Rule recall (`12/12 = 100%`) and fake-LLM pipeline metrics are verified in tests; live Ollama verdict numbers in [docs/ACCURACY.md](docs/ACCURACY.md) are marked pending until executed on a host with Docker + Ollama running.
+- **Small-model (`1.5B`) accuracy vs. RAM constraint:** `qwen2.5:3b` requires `>= 6 GB` Docker RAM (`qwen2.5:1.5b` works on ~4 GB VMs with higher false-positive rates on benign look-alikes); see [docs/ACCURACY.md](docs/ACCURACY.md) for live evaluation metrics.

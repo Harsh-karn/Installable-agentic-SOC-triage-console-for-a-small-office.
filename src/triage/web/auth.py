@@ -5,17 +5,18 @@ from __future__ import annotations
 import secrets
 import time
 from collections import defaultdict, deque
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from fastapi import HTTPException, Request, Response, status
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy import delete, func, select
+from sqlalchemy.orm import Session, sessionmaker
 
 from triage.config import Settings
-from triage.models import User
+from triage.models import LoginAttempt, User
 
 SESSION_COOKIE_NAME = "soc_session"
 
@@ -79,14 +80,35 @@ def authenticate_user(session: Session, username: str, password: str) -> User | 
 
 
 class LoginRateLimiter:
-    """Blocks repeated failed logins from the same IP + username for a short cooldown."""
+    """Blocks repeated failed logins from the same IP + username across restarts."""
 
-    def __init__(self, max_attempts: int = 10, window_seconds: int = 300) -> None:
+    def __init__(
+        self,
+        max_attempts: int = 10,
+        window_seconds: int = 300,
+        session_factory: sessionmaker[Session] | None = None,
+    ) -> None:
         self.max_attempts = max_attempts
         self.window_seconds = window_seconds
+        self._session_factory = session_factory
         self._failures: dict[str, deque[float]] = defaultdict(deque)
 
     def is_blocked(self, key: str) -> bool:
+        if self._session_factory is not None:
+            cutoff_dt = datetime.now(UTC) - timedelta(seconds=self.window_seconds)
+            with self._session_factory() as session:
+                session.execute(
+                    delete(LoginAttempt).where(LoginAttempt.attempted_at < cutoff_dt)
+                )
+                count = session.scalar(
+                    select(func.count(LoginAttempt.id)).where(
+                        LoginAttempt.rate_key == key,
+                        LoginAttempt.attempted_at >= cutoff_dt,
+                    )
+                )
+                session.commit()
+                return int(count or 0) >= self.max_attempts
+
         now = time.monotonic()
         dq = self._failures[key]
         cutoff = now - self.window_seconds
@@ -95,9 +117,19 @@ class LoginRateLimiter:
         return len(dq) >= self.max_attempts
 
     def record_failure(self, key: str) -> None:
+        if self._session_factory is not None:
+            with self._session_factory() as session:
+                session.add(LoginAttempt(rate_key=key, attempted_at=datetime.now(UTC)))
+                session.commit()
+            return
         self._failures[key].append(time.monotonic())
 
     def reset(self, key: str) -> None:
+        if self._session_factory is not None:
+            with self._session_factory() as session:
+                session.execute(delete(LoginAttempt).where(LoginAttempt.rate_key == key))
+                session.commit()
+            return
         self._failures.pop(key, None)
 
 
