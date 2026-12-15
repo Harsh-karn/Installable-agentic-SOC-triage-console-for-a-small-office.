@@ -1,4 +1,4 @@
-"""Phase 2.4 tests for trace persistence, severity queue ordering, worker, and fallback."""
+"""Tests for trace persistence, severity queue ordering, worker, and fallback."""
 
 from __future__ import annotations
 

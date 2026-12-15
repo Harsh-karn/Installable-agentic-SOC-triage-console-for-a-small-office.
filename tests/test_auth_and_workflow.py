@@ -1,4 +1,4 @@
-"""Phase 3.1 tests for Argon2 auth, sessions, CSRF, rate limiting, and case workflow."""
+"""Tests for Argon2 auth, sessions, CSRF, rate limiting, and case workflow."""
 
 from __future__ import annotations
 

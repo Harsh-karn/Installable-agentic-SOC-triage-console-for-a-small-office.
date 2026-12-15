@@ -1,4 +1,4 @@
-"""Phase 3.2 tests for queue filters, case detail, evidence viewer, trace page, and XSS escaping."""
+"""Tests for queue filters, case detail, evidence viewer, trace page, and XSS escaping."""
 
 from __future__ import annotations
 

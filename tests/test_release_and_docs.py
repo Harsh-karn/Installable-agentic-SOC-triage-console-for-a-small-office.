@@ -1,4 +1,4 @@
-"""Phase 5.2 tests for release artifact builder and required documentation files."""
+"""Tests for release artifact builder and required documentation files."""
 
 from __future__ import annotations
 

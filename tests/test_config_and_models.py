@@ -1,4 +1,4 @@
-"""Phase 1.1 tests for configuration loading, Alembic migrations, and SQLAlchemy models."""
+"""Tests for configuration loading, Alembic migrations, and SQLAlchemy models."""
 
 from __future__ import annotations
 

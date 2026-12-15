@@ -1,4 +1,4 @@
-"""Authenticated log file upload route with strict path, extension, and size validation."""
+"""Log upload page (`/ingest`) with filename, extension, timezone, and 10 MB size checks."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ def _uploads_root(request: Request) -> Path:
 
 
 def _sanitize_filename(raw_name: str | None) -> str:
+    """Reject path traversal ('..', slashes, null bytes) and allow only log/text/json/xml files."""
     if not raw_name or "\x00" in raw_name:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Invalid filename.")
     if "/" in raw_name or "\\" in raw_name or ".." in raw_name:
@@ -142,6 +143,7 @@ async def upload_log_file(
             detail="Uploaded log file is empty.",
         )
 
+    # Resolve full path and double-check it stays inside uploads/<client>/ before writing.
     uploads_root = _uploads_root(request).resolve()
     dest_dir = (uploads_root / clean_client).resolve()
     if not dest_dir.is_relative_to(uploads_root):

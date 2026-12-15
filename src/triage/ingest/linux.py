@@ -1,4 +1,8 @@
-"""Linux auth.log and syslog parser with missing-year rollover and UTC conversion."""
+"""Linux auth.log and syslog parser.
+
+Linux syslog lines omit the year (e.g. 'Dec  4 03:12:00'), so we infer the year
+from config/last event and roll forward when logs cross Dec -> Jan.
+"""
 
 from __future__ import annotations
 
@@ -55,7 +59,7 @@ _CRON_RE = re.compile(r"^\((?P<user>[^)]+)\)\s+CMD\s+\((?P<cmdline>.+)\)$")
 
 
 class SyslogYearTracker:
-    """Resolve missing year in syslog timestamps with rollover handling."""
+    """Keep track of the year across sequential syslog lines (handles Dec -> Jan rollover)."""
 
     def __init__(self, default_year: int = 2026, reference_month: int | None = None) -> None:
         self.current_year = default_year
@@ -70,6 +74,7 @@ class SyslogYearTracker:
         second: int,
         tz: ZoneInfo,
     ) -> datetime:
+        # If logs jump from December to January, advance the year; vice-versa for out-of-order.
         if self.prev_month == 12 and month == 1:
             self.current_year += 1
         elif self.prev_month == 1 and month == 12:
@@ -99,6 +104,7 @@ def parse_linux_line(
 ) -> NormalizedEvent:
     """Parse one Linux auth.log or syslog line into a NormalizedEvent."""
     line = raw_line.rstrip("\r\n")
+    # Keep unrecognized or broken lines as 'unknown' instead of crashing ingestion.
     match = _SYSLOG_RE.match(line)
     if not match:
         return NormalizedEvent(
@@ -135,6 +141,7 @@ def parse_linux_line(
     pid = int(match.group("pid")) if match.group("pid") else None
     msg = match.group("msg").strip()
 
+    # Parse SSH failed / invalid-user / accepted login events used by brute-force rules.
     if proc == "sshd":
         if m := _SSH_FAILED_RE.match(msg):
             return NormalizedEvent(
@@ -183,6 +190,7 @@ def parse_linux_line(
                 },
             )
 
+    # Parse sudo command invocations (used by the unusual_sudo_root rule).
     if proc == "sudo" and (m := _SUDO_RE.match(msg)):
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -200,6 +208,7 @@ def parse_linux_line(
             },
         )
 
+    # Parse scheduled cron jobs so noise stays separated from interactive activity.
     if proc.upper() == "CRON" and (m := _CRON_RE.match(msg)):
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -213,6 +222,7 @@ def parse_linux_line(
             fields={},
         )
 
+    # Keep any other valid syslog lines (like systemd messages) as searchable 'unknown' events.
     return NormalizedEvent(
         ts_utc=ts_utc,
         host=host,

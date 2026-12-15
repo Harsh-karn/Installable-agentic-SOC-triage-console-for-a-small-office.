@@ -1,4 +1,4 @@
-"""Evidence viewer route returning cited event and +/-N surrounding source lines."""
+"""Evidence viewer route (`/evidence/{event_id}`) showing a cited line and +/-N lines."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-"""System health, model reachability, ingestion lag, and queue depth diagnostics."""
+"""Health check collector for database status, Ollama availability, queue depth, and log sources."""
 
 from __future__ import annotations
 
@@ -44,6 +44,7 @@ class HealthReport:
 
 
 def _format_lag(last_event: datetime | None, now: datetime) -> str:
+    """Turn a timestamp difference into a short label like '5m' or '2h 10m'."""
     if last_event is None:
         return "never"
     delta_sec = max(0, int((now - last_event).total_seconds()))
@@ -62,13 +63,14 @@ def collect_health_status(
     *,
     llm_probe: dict[str, Any] | None = None,
 ) -> HealthReport:
-    """Gather DB, LLM, queue depth, and per-source ingestion health metrics."""
+    """Check DB latency, queue counts, Ollama reachability, and log source ingestion stats."""
     now = datetime.now(UTC)
     db_ok = False
     db_latency_ms: int | None = None
     db_error: str | None = None
     db_dialect = session.bind.dialect.name if session.bind is not None else "unknown"
 
+    # Quick SELECT 1 ping to verify DB connectivity and measure latency.
     try:
         t0 = time.perf_counter()
         session.execute(text("SELECT 1"))
@@ -105,6 +107,7 @@ def collect_health_status(
             "error": latest_run.error,
         }
 
+    # Probe Ollama's /v1/models endpoint with a short timeout so /health never hangs.
     if llm_probe is None:
         llm_client = OpenAICompatibleLLMClient(
             settings.llm,

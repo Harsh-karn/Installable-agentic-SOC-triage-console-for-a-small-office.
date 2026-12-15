@@ -1,3 +1,4 @@
+// Browser helper script for the Evidence Viewer drawer, case tabs, and printable reports.
 (function () {
   function getDrawer() {
     return document.getElementById("evidence-drawer");

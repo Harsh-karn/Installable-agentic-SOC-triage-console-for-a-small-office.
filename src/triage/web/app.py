@@ -1,4 +1,4 @@
-"""FastAPI application factory with auth, case routes, static assets, and worker."""
+"""FastAPI web server setup: attaches DB, templates, security headers, and triage worker."""
 
 from __future__ import annotations
 
@@ -38,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     worker = TriageWorker(engine=engine, session_factory=session_factory, settings=cfg)
 
+    # Start the single-threaded triage worker on startup and stop it cleanly on shutdown.
     @asynccontextmanager
     async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         if cfg.agent.worker_enabled:
@@ -58,6 +59,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
 
+    # Add standard browser security headers (nosniff, clickjacking block, strict CSP).
     @app.middleware("http")
     async def _security_headers(request: Request, call_next):  # type: ignore[no-untyped-def]
         response = await call_next(request)

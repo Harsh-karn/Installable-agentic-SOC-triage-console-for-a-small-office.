@@ -1,4 +1,9 @@
-"""DB-backed triage job queue, trace persistence, and single-threaded background worker."""
+"""Background triage queue and worker thread.
+
+Runs one case at a time (highest severity first, then oldest) so a local LLM
+isn't overloaded, saves full traces to agent_runs/agent_steps, and falls back
+to marking a case 'untriaged' if the model is unavailable.
+"""
 
 from __future__ import annotations
 
@@ -22,6 +27,7 @@ from triage.rules.loader import RuleSpec, load_rules
 
 logger = logging.getLogger(__name__)
 
+# Sort priority: critical (0) -> high (1) -> medium (2) -> low (3).
 _SEVERITY_RANK_EXPR = sa_case(
     (Alert.severity == "critical", 0),
     (Alert.severity == "high", 1),
@@ -84,7 +90,7 @@ def triage_case(
     settings: Settings,
     rules_map: dict[str, RuleSpec] | None = None,
 ) -> str:
-    """Run triage on a single case, persist full AgentRun/AgentStep trace, and update Case."""
+    """Run AI triage for one case, save every step to DB, or mark untriaged on failure."""
     rules_lookup = (
         rules_map if rules_map is not None else _load_rules_map(settings.ingest.rules_dir)
     )
@@ -105,6 +111,8 @@ def triage_case(
         if alert is None or client is None:
             return "missing"
 
+        # Mark case as running first, then close the DB session before calling Ollama
+        # so slow model calls never hold a database transaction open.
         case.triage_state = "running"
         alert_obj_id = alert.id
         rule_spec = rules_lookup.get(alert.rule_id)

@@ -1,4 +1,4 @@
-"""Phase 1.4 tests for rule engine boundary conditions, sample E2E, and bare /alerts web slice."""
+"""Tests for rule engine boundary conditions, sample E2E, and bare /alerts web slice."""
 
 from __future__ import annotations
 
@@ -158,7 +158,7 @@ def test_sample_e2e_ingest_rules_and_web_alerts(tmp_path: Path) -> None:
     assert r_empty.status_code == 200
     assert "No alerts found yet" in r_empty.text
 
-    # Ingest sample and evaluate Day 1 SSH rule
+    # Ingest sample and evaluate SSH brute-force rule
     with session_scope(factory) as session:
         ingest_summary = ingest_directory(session, PROJECT_ROOT / "sample", default_year=2026)
         rule_summary = evaluate_rules(session, PROJECT_ROOT / "rules")

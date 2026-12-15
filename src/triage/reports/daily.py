@@ -1,4 +1,4 @@
-"""Daily client SOC triage report builder and standalone printable HTML renderer."""
+"""Daily per-client SOC report builder and standalone printable HTML exporter."""
 
 from __future__ import annotations
 
@@ -55,7 +55,8 @@ def build_daily_report(
     client: Client,
     report_date: date,
 ) -> DailyReportData:
-    """Aggregate alerts, verdicts, top IPs/hosts, overrides, and attention items for one day."""
+    """Summarize one client's events, alerts, verdicts, top hosts/IPs, and overrides for a day."""
+    # Convert the client's local midnight..midnight day window into UTC for DB queries.
     tz = ZoneInfo(client.timezone)
     local_start = datetime.combine(report_date, time.min, tzinfo=tz)
     local_end = local_start + timedelta(days=1)
@@ -128,6 +129,7 @@ def build_daily_report(
         }
         all_cases.append(row)
 
+        # Flag anything still open that is critical/high, untriaged, or non-benign.
         if case.status != "closed" and (
             case.triage_state == "untriaged"
             or alert.severity in ("critical", "high")
@@ -135,42 +137,29 @@ def build_daily_report(
         ):
             attention_items.append(row)
 
-    # Analyst verdict overrides on cases for this client (created or overridden on this day)
+    # Fetch analyst verdict overrides for this client (either on today's cases or logged today).
     case_ids_day = [c.id for c, _ in case_rows]
     user_map = {u.id: u.username for u in session.scalars(select(User)).all()}
 
-    override_rows: list[CaseHistory] = []
-    if case_ids_day:
-        override_rows = list(
-            session.scalars(
-                select(CaseHistory)
-                .where(
-                    CaseHistory.action == "verdict_override",
-                    (
-                        CaseHistory.case_id.in_(case_ids_day)
-                        | ((CaseHistory.ts >= start_utc) & (CaseHistory.ts < end_utc))
-                    ),
-                )
-                .order_by(CaseHistory.ts.desc())
-            ).all()
-        )
-    else:
-        override_rows = list(
-            session.scalars(
-                select(CaseHistory)
-                .join(Case, CaseHistory.case_id == Case.id)
-                .where(
-                    Case.client_id == client.id,
-                    CaseHistory.action == "verdict_override",
-                    CaseHistory.ts >= start_utc,
-                    CaseHistory.ts < end_utc,
-                )
-                .order_by(CaseHistory.ts.desc())
-            ).all()
-        )
+    in_day_window = (CaseHistory.ts >= start_utc) & (CaseHistory.ts < end_utc)
+    override_filter = (
+        (CaseHistory.case_id.in_(case_ids_day) | in_day_window)
+        if case_ids_day
+        else in_day_window
+    )
+    override_rows = list(
+        session.scalars(
+            select(CaseHistory)
+            .join(Case, CaseHistory.case_id == Case.id)
+            .where(
+                Case.client_id == client.id,
+                CaseHistory.action == "verdict_override",
+                override_filter,
+            )
+            .order_by(CaseHistory.ts.desc())
+        ).all()
+    )
 
-    # Keep overrides belonging to this client
-    client_case_ids = set(session.scalars(select(Case.id).where(Case.client_id == client.id)).all())
     overrides = [
         {
             "case_id": h.case_id,
@@ -181,7 +170,6 @@ def build_daily_report(
             "ts": h.ts.astimezone(tz).strftime("%Y-%m-%d %H:%M:%S %Z"),
         }
         for h in override_rows
-        if h.case_id in client_case_ids
     ]
 
     return DailyReportData(
@@ -258,20 +246,39 @@ def render_standalone_report_html(report: DailyReportData) -> str:
   <title>Daily SOC Report — {escape(report.client_name)} ({report.report_date.isoformat()})</title>
   <style>
     body {{
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      color: #111827; margin: 2rem; line-height: 1.45;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: #f2ede4;
+      color: #111110;
+      margin: 2rem;
+      line-height: 1.5;
     }}
-    h1, h2 {{ margin: 0 0 0.5rem; }}
-    .meta {{ color: #4b5563; font-size: 0.9rem; margin-bottom: 1.5rem; }}
+    h1, h2 {{
+      font-family: ui-serif, Georgia, serif;
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      margin: 0 0 0.5rem;
+    }}
+    h1 {{ border-bottom: 2px solid #d97757; padding-bottom: 0.45rem; }}
+    .meta {{ color: #52524e; font-size: 0.9rem; margin-bottom: 1.5rem; }}
     .grid {{
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;
     }}
-    table {{ width: 100%; border-collapse: collapse; margin-bottom: 1.5rem; font-size: 0.88rem; }}
-    th, td {{
-      border: 1px solid #d1d5db; padding: 0.45rem 0.6rem; text-align: left; vertical-align: top;
+    table {{
+      width: 100%; border-collapse: collapse; margin-bottom: 1.5rem;
+      font-size: 0.88rem; background: #fbf8f2; border: 1px solid rgba(17,17,16,0.22);
     }}
-    th {{ background: #f3f4f6; }}
-    @media print {{ body {{ margin: 0.8cm; }} }}
+    th, td {{
+      border: 1px solid rgba(17, 17, 16, 0.16);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }}
+    th {{
+      background: #ece6d9; font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.08em;
+    }}
+    code {{ background: rgba(17,17,16,0.06); padding: 0.08rem 0.3rem; font-size: 0.85em; }}
+    @media print {{ body {{ background: #ffffff; margin: 0.8cm; }} }}
   </style>
 </head>
 <body>

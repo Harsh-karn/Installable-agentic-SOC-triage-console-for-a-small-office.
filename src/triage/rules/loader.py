@@ -1,4 +1,10 @@
-"""YAML loader and Pydantic schema for Sigma-style detection rules."""
+"""YAML rule loader and validator for our Sigma-style detection rules.
+
+Supports three rule types:
+- single: matches one dangerous event (e.g. suspicious PowerShell or audit log cleared)
+- threshold: matches N+ events in a time window (e.g. failed login spike)
+- sequence: matches step A followed by step B within a time window (e.g. brute force -> login)
+"""
 
 from __future__ import annotations
 

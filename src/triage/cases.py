@@ -1,4 +1,7 @@
-"""Analyst case workflow mutations with mandatory audit logging in `case_history`."""
+"""Case workflow actions (assign, comment, accept/override verdict, close, reopen).
+
+Every change writes a row to `case_history` so we always know who changed what and when.
+"""
 
 from __future__ import annotations
 
@@ -22,6 +25,22 @@ class CaseWorkflowError(ValueError):
     """Raised when a requested case transition violates workflow rules."""
 
 
+def _move_open_to_in_progress(session: Session, case: Case, actor: User, reason: str) -> None:
+    """Automatically move an untouched 'open' case to 'in_progress' when worked."""
+    if case.status != "open":
+        return
+    case.status = "in_progress"
+    session.add(
+        CaseHistory(
+            case_id=case.id,
+            user_id=actor.id,
+            action="status_change",
+            field="status",
+            old_value="open",
+            new_value="in_progress",
+            reason=reason,
+        )
+    )
 def _get_case_or_error(session: Session, case_id: int) -> Case:
     case = session.get(Case, case_id)
     if case is None:
@@ -37,6 +56,7 @@ def assign_case(
     actor: User,
     reason: str | None = None,
 ) -> Case:
+    """Assign (or unassign) an analyst and record the change in case history."""
     case = _get_case_or_error(session, case_id)
     old_assignee = str(case.assignee_id) if case.assignee_id is not None else None
     new_assignee = str(assignee_id) if assignee_id is not None else None
@@ -58,19 +78,8 @@ def assign_case(
             )
         )
 
-    if assignee_id is not None and case.status == "open":
-        case.status = "in_progress"
-        session.add(
-            CaseHistory(
-                case_id=case.id,
-                user_id=actor.id,
-                action="status_change",
-                field="status",
-                old_value="open",
-                new_value="in_progress",
-                reason="Auto-moved to in_progress on assignment",
-            )
-        )
+    if assignee_id is not None:
+        _move_open_to_in_progress(session, case, actor, "Auto-moved to in_progress on assignment")
 
     session.flush()
     return case
@@ -114,6 +123,7 @@ def accept_agent_verdict(
     actor: User,
     note: str | None = None,
 ) -> Case:
+    """Confirm the AI agent's suggested verdict as the human analyst verdict."""
     case = _get_case_or_error(session, case_id)
     if case.agent_verdict not in VERDICTS:
         raise CaseWorkflowError(
@@ -123,19 +133,7 @@ def accept_agent_verdict(
 
     old_verdict = case.analyst_verdict
     case.analyst_verdict = case.agent_verdict
-    if case.status == "open":
-        case.status = "in_progress"
-        session.add(
-            CaseHistory(
-                case_id=case.id,
-                user_id=actor.id,
-                action="status_change",
-                field="status",
-                old_value="open",
-                new_value="in_progress",
-                reason="Analyst accepted verdict",
-            )
-        )
+    _move_open_to_in_progress(session, case, actor, "Analyst accepted verdict")
 
     session.add(
         CaseHistory(
@@ -160,6 +158,7 @@ def override_verdict(
     verdict: str,
     reason: str,
 ) -> Case:
+    """Replace the verdict with an analyst decision; requires a written reason."""
     case = _get_case_or_error(session, case_id)
     clean_verdict = verdict.strip().lower()
     if clean_verdict not in VERDICTS:
@@ -171,19 +170,7 @@ def override_verdict(
 
     old_verdict = case.analyst_verdict
     case.analyst_verdict = clean_verdict
-    if case.status == "open":
-        case.status = "in_progress"
-        session.add(
-            CaseHistory(
-                case_id=case.id,
-                user_id=actor.id,
-                action="status_change",
-                field="status",
-                old_value="open",
-                new_value="in_progress",
-                reason="Analyst verdict override",
-            )
-        )
+    _move_open_to_in_progress(session, case, actor, "Analyst verdict override")
 
     session.add(
         CaseHistory(
@@ -208,6 +195,7 @@ def close_case(
     close_reason: str,
     close_note: str,
 ) -> Case:
+    """Close a case with a standard reason code and closing note."""
     case = _get_case_or_error(session, case_id)
     clean_reason = close_reason.strip()
     if clean_reason not in CLOSE_REASONS:

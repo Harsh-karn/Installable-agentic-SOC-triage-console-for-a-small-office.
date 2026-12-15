@@ -1,4 +1,4 @@
-"""Phase 4.4 tests for the accuracy evaluation harness and ACCURACY.md rendering."""
+"""Tests for the accuracy evaluation harness and ACCURACY.md rendering."""
 
 from __future__ import annotations
 

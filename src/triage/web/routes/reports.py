@@ -1,4 +1,4 @@
-"""Daily client report web routes."""
+"""Daily client report page (`/reports/daily`) with optional downloadable standalone HTML."""
 
 from __future__ import annotations
 

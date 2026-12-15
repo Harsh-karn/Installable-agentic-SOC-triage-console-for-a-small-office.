@@ -1,4 +1,4 @@
-"""Alert and Case queue web route with filtering and sorting."""
+"""Alert and Case queue page (`/alerts`) with severity/time sorting and filters."""
 
 from __future__ import annotations
 

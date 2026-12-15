@@ -1,17 +1,17 @@
 {% extends "base.html" %}
 {% block title %}Agent Trace — Case #{{ case.id }}{% endblock %}
 {% block content %}
-<div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+<div class="page-head">
   <div>
-    <a href="/cases/{{ case.id }}">&larr; Back to Case #{{ case.id }}</a>
-    <h2 style="margin: 0.25rem 0 0;">Agent Execution Trace &middot; Case #{{ case.id }}</h2>
+    <a href="/cases/{{ case.id }}" class="f-mono" style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.1em;">&larr; Back to Case #{{ case.id }}</a>
+    <h2 style="margin: 0.35rem 0 0;">Agent Execution Trace &middot; <span class="under-mark">Case #{{ case.id }}</span></h2>
     {% if alert %}
-    <div style="color: var(--muted); font-size: 0.88rem;">Rule: <code>{{ alert.rule_id }}</code> &middot; Entity: <code>{{ alert.entity }}</code></div>
+    <div style="color: var(--muted); font-size: 0.88rem; margin-top: 0.3rem;">Rule: <code>{{ alert.rule_id }}</code> &middot; Entity: <code>{{ alert.entity }}</code></div>
     {% endif %}
   </div>
   {% if runs|length > 1 %}
-  <form method="get" action="/cases/{{ case.id }}/trace" style="display: flex; gap: 0.4rem; align-items: center;">
-    <label for="run_id" style="font-size: 0.82rem; color: var(--muted);">Run:</label>
+  <form method="get" action="/cases/{{ case.id }}/trace" style="display: flex; gap: 0.5rem; align-items: center;">
+    <label for="run_id" class="field-label" style="margin: 0;">Run:</label>
     <select id="run_id" name="run_id" data-auto-submit="1">
       {% for r in runs %}
       <option value="{{ r.id }}" {% if selected_run and r.id == selected_run.id %}selected{% endif %}>
@@ -25,21 +25,21 @@
 
 {% if selected_run %}
 <div class="grid-kpis">
-  <div class="kpi">
+  <div class="kpi kpi-accent">
     <div class="kpi-label">Run Status / Model</div>
-    <div class="kpi-value" style="font-size: 1.05rem;">{{ selected_run.status }} &middot; <code>{{ selected_run.model }}</code></div>
+    <div class="kpi-value" style="font-size: 1.25rem;">{{ selected_run.status }} &middot; <code>{{ selected_run.model }}</code></div>
   </div>
   <div class="kpi">
     <div class="kpi-label">Duration</div>
-    <div class="kpi-value">{{ selected_run.duration_ms or 0 }} ms</div>
+    <div class="kpi-value" style="font-size: 1.55rem;">{{ selected_run.duration_ms or 0 }} ms</div>
   </div>
   <div class="kpi">
     <div class="kpi-label">Tool Calls</div>
-    <div class="kpi-value">{{ selected_run.tool_calls }}</div>
+    <div class="kpi-value" style="font-size: 1.55rem;">{{ selected_run.tool_calls }}</div>
   </div>
   <div class="kpi">
     <div class="kpi-label">Tokens (Prompt / Completion)</div>
-    <div class="kpi-value" style="font-size: 1.15rem;">
+    <div class="kpi-value" style="font-size: 1.35rem;">
       {{ selected_run.prompt_tokens or 0 }} / {{ selected_run.completion_tokens or 0 }}
     </div>
   </div>
@@ -53,30 +53,30 @@
 
 {% for step in steps %}
 <div class="card">
-  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.45rem;">
     <div>
-      <strong>Step {{ step.idx }}</strong>
-      <span class="badge status-open" style="margin-left: 0.35rem;">{{ step.role }}</span>
+      <strong class="f-mono" style="font-size: 0.85rem;">Step {{ step.idx }}</strong>
+      <span class="badge status-open" style="margin-left: 0.4rem;">{{ step.role }}</span>
       {% if step.tool_name %}
-      <code style="margin-left: 0.35rem;">{{ step.tool_name }}</code>
+      <code style="margin-left: 0.4rem;">{{ step.tool_name }}</code>
       {% endif %}
     </div>
     {% if step.duration_ms is not none %}
-    <span style="color: var(--muted); font-size: 0.8rem;">{{ step.duration_ms }} ms</span>
+    <span class="f-mono" style="color: var(--muted); font-size: 0.78rem;">{{ step.duration_ms }} ms</span>
     {% endif %}
   </div>
 
   {% if step.tool_args_json %}
-  <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem;">Tool Arguments:</div>
+  <div class="field-label" style="margin-top: 0.45rem;">Tool Arguments</div>
   <pre class="trace-pre">{{ step.tool_args_json }}</pre>
   {% endif %}
 
   {% if step.tool_result_json %}
-  <div style="font-size: 0.8rem; color: var(--muted); margin-top: 0.5rem;">Tool Result:</div>
+  <div class="field-label" style="margin-top: 0.65rem;">Tool Result</div>
   <pre class="trace-pre">{{ step.tool_result_json }}</pre>
   {% if step.event_ids %}
-  <div style="margin-top: 0.45rem;">
-    <span style="font-size: 0.78rem; color: var(--muted);">Returned Evidence:</span>
+  <div style="margin-top: 0.55rem;">
+    <span class="field-label" style="display: inline; margin-right: 0.35rem;">Returned Evidence:</span>
     {% for eid in step.event_ids %}
     <button type="button" class="chip" data-evidence-id="{{ eid }}">Event #{{ eid }}</button>
     {% endfor %}

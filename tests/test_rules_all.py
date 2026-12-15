@@ -1,4 +1,4 @@
-"""Phase 2.1 tests for all 7 Sigma-style detection rules and full 12-scenario sample coverage."""
+"""Tests for all 7 Sigma-style detection rules and full 12-scenario sample coverage."""
 
 from __future__ import annotations
 

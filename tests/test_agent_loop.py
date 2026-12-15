@@ -1,4 +1,4 @@
-"""Phase 2.3 tests for the bounded agent loop, fake LLM scenarios, and citation validation."""
+"""Tests for the bounded agent loop, fake LLM scenarios, and citation validation."""
 
 from __future__ import annotations
 

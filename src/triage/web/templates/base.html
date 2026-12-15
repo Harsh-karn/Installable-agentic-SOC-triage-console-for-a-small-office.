@@ -4,24 +4,30 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token or '' }}" />
+  <meta name="theme-color" content="#f2ede4" />
   <title>{% block title %}SOC Triage Console{% endblock %}</title>
   <link rel="stylesheet" href="/static/app.css" />
 </head>
 <body>
   <header>
-    <h1>SOC Triage Console</h1>
-    <nav>
-      {% if current_user %}
-      <a href="/alerts" {% if request.url.path.startswith("/alerts") or request.url.path.startswith("/cases") %}style="color: var(--accent);"{% endif %}>Queue</a>
-      <a href="/ingest" {% if request.url.path.startswith("/ingest") %}style="color: var(--accent);"{% endif %}>Upload Logs</a>
-      <a href="/health" {% if request.url.path.startswith("/health") %}style="color: var(--accent);"{% endif %}>Health</a>
-      <a href="/reports/daily" {% if request.url.path.startswith("/reports") %}style="color: var(--accent);"{% endif %}>Daily Report</a>
-      <span style="color: var(--muted); font-size: 0.85rem;">{{ current_user.username }} ({{ current_user.role }})</span>
-      <form method="post" action="/logout" style="margin: 0;">
-        <button type="submit" class="btn btn-sm">Sign out</button>
-      </form>
-      {% endif %}
-    </nav>
+    <div class="header-inner">
+      <a href="/alerts" class="brand">
+        <span class="brand-name">soc triage<span class="brand-dot">.</span></span>
+        <span class="brand-tag">/ local console</span>
+      </a>
+      <nav>
+        {% if current_user %}
+        <a href="/alerts" class="{% if request.url.path.startswith('/alerts') or request.url.path.startswith('/cases') %}active{% endif %}">Queue</a>
+        <a href="/ingest" class="{% if request.url.path.startswith('/ingest') %}active{% endif %}">Upload Logs</a>
+        <a href="/health" class="{% if request.url.path.startswith('/health') %}active{% endif %}">Health</a>
+        <a href="/reports/daily" class="{% if request.url.path.startswith('/reports') %}active{% endif %}">Daily Report</a>
+        <span class="nav-user"><span class="signal-dot" aria-hidden="true"></span>{{ current_user.username }} ({{ current_user.role }})</span>
+        <form method="post" action="/logout" style="margin: 0;">
+          <button type="submit" class="btn btn-sm">Sign out</button>
+        </form>
+        {% endif %}
+      </nav>
+    </div>
   </header>
   <main>
     {% block content %}{% endblock %}
@@ -29,8 +35,11 @@
 
   <div id="evidence-drawer" class="drawer-backdrop">
     <div class="drawer-panel" role="dialog" aria-modal="true" aria-label="Evidence Viewer">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem;">
-        <h3 style="margin: 0;">Log Evidence Viewer</h3>
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border);">
+        <div>
+          <div class="eyebrow" style="margin-bottom: 0.15rem;">Raw Telemetry</div>
+          <h3 style="margin: 0;">Log Evidence Viewer</h3>
+        </div>
         <button type="button" class="btn btn-sm" data-drawer-close="1">Close (Esc)</button>
       </div>
       <div id="evidence-drawer-body"></div>

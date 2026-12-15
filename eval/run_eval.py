@@ -1,4 +1,9 @@
-"""Accuracy evaluation harness running the triage agent against labeled sample scenarios."""
+"""Accuracy evaluation script for checking rule recall and LLM verdicts on sample scenarios.
+
+Creates a fresh temporary SQLite DB, ingests sample/ logs, checks how many of the
+12 labeled scenarios in labels.json fired rules, and (if Ollama is running) runs
+triage multiple times per scenario to write docs/ACCURACY.md.
+"""
 
 from __future__ import annotations
 
@@ -67,7 +72,7 @@ def _match_scenario_to_case(
     scenario: dict[str, Any],
     cases_with_alerts: list[tuple[Case, Alert]],
 ) -> tuple[Case, Alert] | None:
-    """Match a labeled scenario from labels.json to its ingested Alert and Case."""
+    """Find the ingested Alert/Case matching one ground-truth scenario from labels.json."""
     primary_rule = scenario["primary_rule"]
     target_client = scenario["client"]
     ev_lines = {

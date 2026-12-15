@@ -1,4 +1,8 @@
-"""Configuration loader: single config.yaml plus .env/environment secret overrides."""
+"""App settings loader.
+
+Non-secret settings live in one YAML file (config.yaml), while passwords and
+database credentials come only from environment variables or .env.
+"""
 
 from __future__ import annotations
 
@@ -73,6 +77,7 @@ class Settings(BaseModel):
 
     @property
     def effective_database_url(self) -> str:
+        # Use Postgres URL from .env when set; otherwise fall back to a local SQLite file.
         if self.secrets.database_url is not None:
             val = self.secrets.database_url.get_secret_value().strip()
             if val:
@@ -85,6 +90,7 @@ class Settings(BaseModel):
 
 
 def _load_dotenv_into_mapping(dotenv_path: Path) -> dict[str, str]:
+    """Read KEY=VALUE lines from .env without modifying os.environ."""
     values: dict[str, str] = {}
     if not dotenv_path.exists():
         return values
@@ -101,6 +107,7 @@ def _load_dotenv_into_mapping(dotenv_path: Path) -> dict[str, str]:
 
 
 def _resolve_config_path(config_path: Path | str | None = None) -> Path | None:
+    """Pick config path in order: explicit arg -> TRIAGE_CONFIG env -> config.yaml -> example."""
     if config_path is not None:
         return Path(config_path)
     env_cfg = os.getenv("TRIAGE_CONFIG")
@@ -119,7 +126,7 @@ def load_config(
     config_path: Path | str | None = None,
     dotenv_path: Path | str | None = None,
 ) -> Settings:
-    """Load YAML config and overlay secrets/runtime overrides from .env and process env."""
+    """Load config.yaml and apply secrets/runtime overrides from .env and process env."""
     raw_data: dict[str, Any] = {}
     resolved_cfg = _resolve_config_path(config_path)
     if resolved_cfg is not None and resolved_cfg.exists():
@@ -132,6 +139,7 @@ def load_config(
     env_file = Path(dotenv_path) if dotenv_path is not None else PROJECT_ROOT / ".env"
     dotenv_vars = _load_dotenv_into_mapping(env_file)
 
+    # Real process env vars beat .env file values so container overrides work cleanly.
     def _get_env(name: str) -> str | None:
         return os.getenv(name) if name in os.environ else dotenv_vars.get(name)
 
@@ -150,7 +158,7 @@ def load_config(
     if secrets_data:
         raw_data["secrets"] = secrets_data
 
-    # Optional non-secret runtime overrides for local/container usage
+    # Allow Docker / local runs to point to Ollama or switch models via env vars.
     if llm_base := _get_env("LLM_BASE_URL"):
         raw_data.setdefault("llm", {})
         if isinstance(raw_data["llm"], dict):

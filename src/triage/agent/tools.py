@@ -1,8 +1,10 @@
-"""Read-only investigation tools for the triage agent.
+"""Read-only tools the triage agent can call while investigating an alert.
 
-All database queries execute inside `readonly_session_scope(engine)`, enforce strict
-Pydantic argument validation, apply row/character size caps, and preserve `event_id`
-values for server-side citation verification.
+Safety rules enforced here:
+- All DB queries run inside readonly_session_scope() (writes fail at DB level).
+- Every tool argument is validated with Pydantic (extra fields rejected).
+- Results are capped in row count and character size so prompts stay small.
+- Real event_ids are returned so the loop can strip any hallucinated citations.
 """
 
 from __future__ import annotations
@@ -144,6 +146,7 @@ def _run_search_logs(
     args: SearchLogsArgs,
     cfg: AgentConfig,
 ) -> tuple[dict[str, Any], set[int]]:
+    """Search normalized events by host, user, IP, event type, or time window."""
     effective_limit = min(args.limit, cfg.max_search_results)
     stmt = (
         select(Event, Client.timezone)
@@ -184,6 +187,7 @@ def _run_ip_reputation(
     session: Session,
     args: IpReputationArgs,
 ) -> tuple[dict[str, Any], set[int]]:
+    """Check an IP against our local threat-intel CSV and flag internal private IPs."""
     ip_obj = ipaddress.ip_address(args.ip)
     is_private = bool(ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local)
 
@@ -228,6 +232,7 @@ def _run_process_tree(
     args: ProcessTreeArgs,
     cfg: AgentConfig,
 ) -> tuple[dict[str, Any], set[int]]:
+    """Walk parent and child processes around a Windows 4688 PID within a time window."""
     center = _parse_ts(args.ts)
     delta = timedelta(minutes=args.window_minutes)
     stmt = (
@@ -266,7 +271,7 @@ def _run_process_tree(
 
     selected: dict[int, tuple[Event, str]] = {}
 
-    # Walk ancestors (bounded depth 6)
+    # Walk up parent PIDs (up to 6 levels deep) to see what launched the process.
     cur_pids = deque([args.pid])
     seen_ancestors: set[int] = set()
     for _ in range(6):
@@ -281,7 +286,7 @@ def _run_process_tree(
             if ev.ppid is not None and ev.ppid not in seen_ancestors:
                 cur_pids.append(ev.ppid)
 
-    # Walk descendants (bounded depth 6)
+    # Walk down child PIDs (up to 6 levels deep) to see what it spawned next.
     desc_pids = deque([args.pid])
     seen_desc: set[int] = set()
     for _ in range(6):
@@ -325,6 +330,7 @@ def _run_past_cases(
     session: Session,
     args: PastCasesArgs,
 ) -> tuple[dict[str, Any], set[int]]:
+    """Look up older cases for the same user, IP, host, or rule for context."""
     stmt = (
         select(Case, Alert, Client)
         .join(Alert, Case.alert_id == Alert.id)
@@ -392,6 +398,7 @@ def _run_past_cases(
 
 
 def _cap_output(output: dict[str, Any], max_chars: int) -> dict[str, Any]:
+    """Trim large event lists so tool responses fit inside the model's context window."""
     raw = json.dumps(output, default=str)
     if len(raw) <= max_chars:
         return output

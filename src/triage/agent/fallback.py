@@ -1,4 +1,4 @@
-"""Deterministic fallback triage builder when the local LLM is unavailable or fails."""
+"""Rule-based fallback summary used whenever the local LLM is offline, slow, or broken."""
 
 from __future__ import annotations
 
@@ -23,7 +23,7 @@ def build_fallback_triage(
     evidence_events: list[Event],
     error_reason: str,
 ) -> FallbackTriage:
-    """Build a deterministic summary and evidence timeline from rule match data."""
+    """Build a plain-English summary and timeline directly from the rule match events."""
     hosts = sorted({ev.host for ev in evidence_events if ev.host}) or ["unknown"]
     users = sorted({ev.user for ev in evidence_events if ev.user})
     ips = sorted({ev.src_ip for ev in evidence_events if ev.src_ip})

@@ -1,4 +1,4 @@
-"""Thin OpenAI-compatible LLM client (supports Ollama and LM Studio)."""
+"""OpenAI-compatible HTTP client for local LLMs (works with Ollama and LM Studio)."""
 
 from __future__ import annotations
 
@@ -90,6 +90,7 @@ class OpenAICompatibleLLMClient:
 
         headers = {"Authorization": f"Bearer {self.api_key}"}
         started = time.perf_counter()
+        # Disable proxy env vars (trust_env=False) so local Ollama calls stay local.
         try:
             with httpx.Client(timeout=timeout, trust_env=False) as client:
                 resp = client.post(
@@ -140,7 +141,7 @@ class OpenAICompatibleLLMClient:
         )
 
     def check_health(self, timeout_seconds: float = 3.0) -> dict[str, Any]:
-        """Probe `/v1/models` to check LLM runtime reachability and loaded models."""
+        """Ask /v1/models whether Ollama/LM Studio is up and if our model is downloaded."""
         started = time.perf_counter()
         try:
             with httpx.Client(timeout=timeout_seconds, trust_env=False) as client:

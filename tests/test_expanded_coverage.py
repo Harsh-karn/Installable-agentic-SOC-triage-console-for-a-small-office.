@@ -1,4 +1,4 @@
-"""Phase 4.3 expanded tests: golden fixtures, multi-line XML, edge boundaries, and totals."""
+"""Expanded edge-case tests: golden fixtures, multi-line XML, boundaries, and totals."""
 
 from __future__ import annotations
 

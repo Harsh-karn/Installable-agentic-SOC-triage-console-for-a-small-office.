@@ -914,6 +914,7 @@ def generate_sample(out_dir: Path, seed: int = 42) -> dict[str, Any]:
     scenario_lines: dict[str, list[dict[str, Any]]] = {}
     file_counts: dict[str, int] = {}
 
+    # Sort each file chronologically so line numbers match real log order and labels.json.
     for rel_path, recs in sorted(by_file.items()):
         recs.sort(key=lambda r: (r.ts_utc, r.line_text))
         target = out_dir / rel_path

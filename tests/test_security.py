@@ -1,4 +1,4 @@
-"""Phase 4.2 security hardening tests: bindings, headers, cookies, validation, and uploads."""
+"""Security hardening tests: bindings, headers, cookies, validation, and uploads."""
 
 from __future__ import annotations
 

@@ -1,4 +1,4 @@
-# SOC Triage Console — Phase 1.0 Specification
+# SOC Triage Console — Product Specification
 
 **Version:** `0.1.0`  
 **Target Runtime:** Docker Compose (`app`, `db`, `ollama`, one-shot `init`) + local SQLite dev/test mode  

@@ -1,4 +1,10 @@
-"""Windows Security event parser supporting flat JSON, nested Event.System/EventData, and XML."""
+"""Windows Security event parser.
+
+Supports three export formats:
+1. Flat JSON dicts (EventID / TimeCreated / TargetUserName at top level)
+2. Nested Windows Event JSON (Event.System + Event.EventData)
+3. Windows Event XML (<Event><System>...</System><EventData>...</EventData></Event>)
+"""
 
 from __future__ import annotations
 
@@ -26,6 +32,7 @@ def _parse_iso_utc(raw_ts: Any) -> datetime | None:
 
 
 def _parse_int(value: Any) -> int | None:
+    """Parse decimal or hex integers (Windows 4688 PIDs are often hex like '0x412a')."""
     if value is None or isinstance(value, bool):
         return None
     if isinstance(value, int):
@@ -65,6 +72,7 @@ def _extract_event_id(raw_id: Any) -> int | None:
 def _extract_from_json(
     payload: dict[str, Any],
 ) -> tuple[int | None, datetime | None, str | None, dict[str, Any]]:
+    # Handle nested Windows JSON shape (Event.System / Event.EventData).
     if "Event" in payload and isinstance(payload["Event"], dict):
         event_obj = payload["Event"]
         system = event_obj.get("System") or {}
@@ -134,6 +142,7 @@ def _normalize_windows_fields(
     data: dict[str, Any],
     raw_line: str,
 ) -> NormalizedEvent:
+    # 4624: An account successfully logged on (LogonType 10 = Remote Desktop / RDP).
     if event_id == 4624:
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -151,6 +160,7 @@ def _normalize_windows_fields(
             },
         )
 
+    # 4625: An account failed to log on (used for RDP / brute-force rules).
     if event_id == 4625:
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -167,6 +177,7 @@ def _normalize_windows_fields(
             },
         )
 
+    # 4688: A new process was created (captures parent process, PID, and command line).
     if event_id == 4688:
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -185,6 +196,7 @@ def _normalize_windows_fields(
             },
         )
 
+    # 4720: A user account was created.
     if event_id == 4720:
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -200,6 +212,7 @@ def _normalize_windows_fields(
             },
         )
 
+    # 4732: A member was added to a security-enabled local group (e.g. Administrators).
     if event_id == 4732:
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -215,6 +228,7 @@ def _normalize_windows_fields(
             },
         )
 
+    # 1102: The Windows Security audit log was cleared.
     if event_id == 1102:
         return NormalizedEvent(
             ts_utc=ts_utc,
@@ -229,6 +243,7 @@ def _normalize_windows_fields(
             },
         )
 
+    # Other valid Windows Event IDs are still stored cleanly as 'unknown'.
     return NormalizedEvent(
         ts_utc=ts_utc,
         host=host,

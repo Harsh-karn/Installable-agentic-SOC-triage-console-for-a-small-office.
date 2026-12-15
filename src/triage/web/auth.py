@@ -1,4 +1,4 @@
-"""Analyst authentication, Argon2 password hashing, signed sessions, and CSRF helpers."""
+"""Login security helpers: Argon2 passwords, signed cookies, login rate limit, and CSRF checks."""
 
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ def authenticate_user(session: Session, username: str, password: str) -> User | 
 
 
 class LoginRateLimiter:
-    """Simple sliding-window in-memory rate limiter for failed logins."""
+    """Blocks repeated failed logins from the same IP + username for a short cooldown."""
 
     def __init__(self, max_attempts: int = 10, window_seconds: int = 300) -> None:
         self.max_attempts = max_attempts
@@ -177,6 +177,7 @@ def require_html_user(request: Request) -> User:
 
 
 def require_csrf(request: Request, submitted_token: str | None) -> None:
+    """Verify the form CSRF token matches the signed token inside the user's session cookie."""
     session_data = get_session_data(request)
     expected = str(session_data.get("csrf")) if session_data else ""
     provided = (submitted_token or request.headers.get("X-CSRF-Token") or "").strip()
@@ -188,6 +189,7 @@ def require_csrf(request: Request, submitted_token: str | None) -> None:
 
 
 def safe_next_url(raw_next: str | None, default: str = "/alerts") -> str:
+    """Allow post-login redirects only to local paths (stops open-redirect phishing links)."""
     if not raw_next:
         return default
     candidate = raw_next.strip()

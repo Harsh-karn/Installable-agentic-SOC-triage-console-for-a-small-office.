@@ -1,4 +1,4 @@
-"""Case detail, trace viewer, and case workflow mutation routes."""
+"""Case detail, trace viewer, and case workflow POST routes (assign, verdict, comment, close)."""
 
 from __future__ import annotations
 
@@ -144,6 +144,7 @@ def case_detail(
 
 
 def _extract_event_ids(obj: Any) -> list[int]:
+    """Pull cited event_id numbers out of a tool result JSON so the trace page links to them."""
     ids: list[int] = []
     if isinstance(obj, dict) and isinstance(obj.get("events"), list):
         for ev in obj["events"]:

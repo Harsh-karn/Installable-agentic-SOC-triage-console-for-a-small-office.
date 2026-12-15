@@ -1,4 +1,4 @@
-"""Phase 3.3 tests for the Health page, Daily Client Report, print CSS, and CLI export."""
+"""Tests for the Health page, Daily Client Report, print CSS, and CLI export."""
 
 from __future__ import annotations
 

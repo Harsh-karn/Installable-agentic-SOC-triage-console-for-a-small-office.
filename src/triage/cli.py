@@ -1,4 +1,4 @@
-"""Command-line interface (`socctl`) for migrations, log ingestion, and rule evaluation."""
+"""Command-line tool (`socctl`) used by installers, Docker init jobs, and operators."""
 
 from __future__ import annotations
 
@@ -25,7 +25,14 @@ from triage.rules.engine import evaluate_rules
 from triage.web.auth import ensure_user
 
 
+def _resolve_rules_dir(raw_dir: str) -> Path:
+    """Resolve rules folder relative to project root when a relative path is given."""
+    rules_dir = Path(raw_dir)
+    return rules_dir if rules_dir.is_absolute() else PROJECT_ROOT / rules_dir
+
+
 def run_migrations() -> None:
+    """Apply Alembic database migrations up to the latest revision."""
     cfg = Config(str(PROJECT_ROOT / "alembic.ini"))
     cfg.set_main_option("script_location", str(PROJECT_ROOT / "src/triage/migrations"))
     cfg.set_main_option("sqlalchemy.url", get_settings().effective_database_url)
@@ -33,12 +40,11 @@ def run_migrations() -> None:
 
 
 def cmd_ingest(path: Path) -> None:
+    """Ingest a log directory and run all detection rules on new events."""
     settings = get_settings()
     engine = create_db_engine(settings.effective_database_url, echo=settings.database.echo)
     factory = create_session_factory(engine)
-    rules_dir = Path(settings.ingest.rules_dir)
-    if not rules_dir.is_absolute():
-        rules_dir = PROJECT_ROOT / rules_dir
+    rules_dir = _resolve_rules_dir(settings.ingest.rules_dir)
 
     with session_scope(factory) as session:
         ingest_summary = ingest_directory(
@@ -58,12 +64,11 @@ def cmd_ingest(path: Path) -> None:
 
 
 def cmd_rules_run() -> None:
+    """Re-run all YAML detection rules against existing events in the database."""
     settings = get_settings()
     engine = create_db_engine(settings.effective_database_url, echo=settings.database.echo)
     factory = create_session_factory(engine)
-    rules_dir = Path(settings.ingest.rules_dir)
-    if not rules_dir.is_absolute():
-        rules_dir = PROJECT_ROOT / rules_dir
+    rules_dir = _resolve_rules_dir(settings.ingest.rules_dir)
 
     with session_scope(factory) as session:
         rule_summary = evaluate_rules(session, rules_dir)
@@ -76,6 +81,7 @@ def cmd_rules_run() -> None:
 
 
 def cmd_triage(case_id: int | None = None, limit: int | None = None) -> None:
+    """Run the AI triage loop synchronously on one case or all queued cases."""
     settings = get_settings()
     engine = create_db_engine(settings.effective_database_url, echo=settings.database.echo)
     factory = create_session_factory(engine)
@@ -125,6 +131,7 @@ def cmd_create_user(username: str, password: str, role: str) -> None:
 
 
 def cmd_create_admin() -> None:
+    """Create the initial admin account using ADMIN_USERNAME / ADMIN_PASSWORD from .env."""
     settings = get_settings()
     pw = (
         settings.secrets.admin_password.get_secret_value()
@@ -181,6 +188,7 @@ def cmd_report(report_date_str: str, client_name: str | None, out_path: Path | N
 
 
 def cmd_pull_model(model_override: str | None = None) -> None:
+    """Tell Ollama to download the configured model and re-queue cases waiting on it."""
     settings = get_settings()
     model_name = model_override or settings.llm.model
     parsed = urlparse(settings.llm.base_url)
@@ -238,8 +246,9 @@ def cmd_pull_model(model_override: str | None = None) -> None:
         engine.dispose()
         if requeued:
             print(f"Re-queued {requeued} case(s) waiting on initial model download.")
-    except Exception:
-        pass
+    except Exception as exc:
+        # Don't fail model setup if the DB isn't initialized yet; just skip re-queuing.
+        print(f"Note: skipped startup case re-queue ({exc}).")
 
 
 def main() -> None:

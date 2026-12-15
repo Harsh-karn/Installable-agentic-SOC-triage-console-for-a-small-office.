@@ -1,4 +1,4 @@
-"""Phase 2.2 tests for the 4 read-only agent tools, parameter validation, and size caps."""
+"""Tests for the 4 read-only agent tools, parameter validation, and size caps."""
 
 from __future__ import annotations
 

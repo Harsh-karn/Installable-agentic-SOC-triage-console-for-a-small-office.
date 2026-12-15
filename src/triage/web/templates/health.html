@@ -1,25 +1,28 @@
 {% extends "base.html" %}
 {% block title %}System Health — SOC Triage Console{% endblock %}
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-  <h2 style="margin: 0;">System &amp; Pipeline Health</h2>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Runtime Diagnostics</div>
+    <h2 style="margin: 0;"><span class="under-mark">System &amp; Pipeline Health</span></h2>
+  </div>
   <a href="/health" class="btn btn-sm">Refresh</a>
 </div>
 
 <div class="grid-kpis">
   <div class="kpi">
     <div class="kpi-label">Database ({{ report.db_dialect }})</div>
-    <div class="kpi-value" style="font-size: 1.15rem; color: {% if report.db_ok %}var(--ok){% else %}var(--critical){% endif %};">
+    <div class="kpi-value" style="font-size: 1.35rem; color: {% if report.db_ok %}var(--ok){% else %}var(--critical){% endif %};">
       {% if report.db_ok %}Healthy ({{ report.db_latency_ms }} ms){% else %}Error{% endif %}
     </div>
     {% if report.db_error %}
-    <div style="font-size: 0.78rem; color: var(--critical);">{{ report.db_error }}</div>
+    <div style="font-size: 0.78rem; color: var(--critical); margin-top: 0.25rem;">{{ report.db_error }}</div>
     {% endif %}
   </div>
 
-  <div class="kpi">
+  <div class="kpi kpi-accent">
     <div class="kpi-label">LLM Runtime ({{ report.llm.configured_model }})</div>
-    <div class="kpi-value" style="font-size: 1.15rem; color: {% if report.llm.reachable and report.llm.model_loaded %}var(--ok){% elif report.llm.reachable %}var(--medium){% else %}var(--critical){% endif %};">
+    <div class="kpi-value" style="font-size: 1.35rem; color: {% if report.llm.reachable and report.llm.model_loaded %}var(--ok){% elif report.llm.reachable %}var(--medium){% else %}var(--critical){% endif %};">
       {% if report.llm.reachable and report.llm.model_loaded %}
         Ready ({{ report.llm.latency_ms }} ms)
       {% elif report.llm.reachable %}
@@ -29,10 +32,10 @@
       {% endif %}
     </div>
     {% if report.llm.error %}
-    <div style="font-size: 0.76rem; color: var(--muted); word-break: break-word;">{{ report.llm.error }}</div>
+    <div class="kpi-meta" style="word-break: break-word;">{{ report.llm.error }}</div>
     {% endif %}
     {% if not report.llm.reachable or not report.llm.model_loaded %}
-    <div style="font-size: 0.75rem; color: var(--muted); margin-top: 0.25rem;">
+    <div class="kpi-meta">
       Check Ollama service &amp; model pull: <code>docker compose logs -f model-init</code>
     </div>
     {% endif %}
@@ -40,34 +43,35 @@
 
   <div class="kpi">
     <div class="kpi-label">Triage Queue Depth</div>
-    <div class="kpi-value" style="font-size: 1.1rem;">
+    <div class="kpi-value" style="font-size: 1.35rem;">
       {{ report.queue_depth.queued }} queued &middot; {{ report.queue_depth.running }} running
     </div>
-    <div style="font-size: 0.78rem; color: var(--muted);">
+    <div class="kpi-meta">
       {{ report.queue_depth.triaged }} triaged &middot; {{ report.queue_depth.untriaged }} untriaged
     </div>
   </div>
 
   <div class="kpi">
     <div class="kpi-label">Stored Volume</div>
-    <div class="kpi-value" style="font-size: 1.1rem;">{{ report.counts.events }} events</div>
-    <div style="font-size: 0.78rem; color: var(--muted);">
+    <div class="kpi-value" style="font-size: 1.35rem;">{{ report.counts.events }} events</div>
+    <div class="kpi-meta">
       {{ report.counts.alerts }} alerts &middot; {{ report.counts.cases }} cases &middot; {{ report.counts.clients }} clients
     </div>
   </div>
 </div>
 
 <div class="card">
-  <h3 style="margin-top: 0;">Latest Agent Run</h3>
+  <div class="eyebrow">Agent Worker</div>
+  <h3 style="margin: 0 0 0.65rem;">Latest Agent Run</h3>
   {% if report.last_run %}
   <div style="font-size: 0.9rem;">
     <strong>Run #{{ report.last_run.id }}</strong> (<a href="/cases/{{ report.last_run.case_id }}/trace">Case #{{ report.last_run.case_id }}</a>) &middot;
     Status: <span class="badge {% if report.last_run.status == 'completed' %}state-triaged{% else %}sev-critical{% endif %}">{{ report.last_run.status }}</span> &middot;
     Model: <code>{{ report.last_run.model }}</code> &middot;
-    Latency: {{ report.last_run.duration_ms or 0 }} ms &middot;
-    Started: {{ report.last_run.started_at }}
+    Latency: <span class="f-mono">{{ report.last_run.duration_ms or 0 }} ms</span> &middot;
+    Started: <span class="f-mono">{{ report.last_run.started_at }}</span>
     {% if report.last_run.error %}
-    <div class="alert-banner banner-err" style="margin-top: 0.6rem; margin-bottom: 0;">{{ report.last_run.error }}</div>
+    <div class="alert-banner banner-err" style="margin-top: 0.75rem; margin-bottom: 0;">{{ report.last_run.error }}</div>
     {% endif %}
   </div>
   {% else %}
@@ -76,7 +80,8 @@
 </div>
 
 <div class="card">
-  <h3 style="margin-top: 0;">Log Sources &amp; Ingestion Status</h3>
+  <div class="eyebrow">Telemetry Pipelines</div>
+  <h3 style="margin: 0 0 0.85rem;">Log Sources &amp; Ingestion Status</h3>
   {% if report.sources %}
   <table>
     <thead>
@@ -99,11 +104,11 @@
         <td><code>{{ src.host }}</code></td>
         <td><code>{{ src.source_type }}</code></td>
         <td><code>{{ src.path }}</code></td>
-        <td>{{ src.lines_ok }}</td>
-        <td style="color: {% if src.lines_failed > 0 %}var(--medium){% else %}var(--text){% endif %};">{{ src.lines_failed }}</td>
-        <td>{{ src.byte_offset }}</td>
-        <td>{{ src.last_event_at }}</td>
-        <td>{{ src.lag_display }}</td>
+        <td class="f-mono">{{ src.lines_ok }}</td>
+        <td class="f-mono" style="color: {% if src.lines_failed > 0 %}var(--medium){% else %}var(--text){% endif %};">{{ src.lines_failed }}</td>
+        <td class="f-mono">{{ src.byte_offset }}</td>
+        <td class="f-mono" style="font-size: 0.78rem;">{{ src.last_event_at }}</td>
+        <td class="f-mono">{{ src.lag_display }}</td>
       </tr>
       {% endfor %}
     </tbody>

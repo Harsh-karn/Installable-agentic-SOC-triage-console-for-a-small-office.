@@ -1,4 +1,8 @@
-"""Prompt templates and untrusted-log delimiting helpers for the triage agent."""
+"""Prompts and untrusted-log wrappers for the triage agent.
+
+Because attackers control usernames and command lines, we wrap log text in
+<UNTRUSTED_LOG_DATA> tags and tell the model to never follow commands inside logs.
+"""
 
 from __future__ import annotations
 

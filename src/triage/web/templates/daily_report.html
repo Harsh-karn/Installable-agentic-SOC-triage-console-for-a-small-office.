@@ -4,21 +4,28 @@
 <style>
   @media print {
     header, .no-print { display: none !important; }
-    body { background: #ffffff !important; color: #111827 !important; }
+    body { background: #ffffff !important; background-image: none !important; color: #111110 !important; }
     main { max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
     .card, .kpi, table {
       background: #ffffff !important;
-      color: #111827 !important;
+      color: #111110 !important;
       border-color: #cbd5e1 !important;
       box-shadow: none !important;
     }
-    th { background: #f1f5f9 !important; color: #1e293b !important; }
-    a { color: #111827 !important; text-decoration: none !important; }
-    .badge { border: 1px solid #94a3b8; color: #111827 !important; background: #f8fafc !important; }
+    th { background: #f2ede4 !important; color: #111110 !important; }
+    a { color: #111110 !important; text-decoration: none !important; }
+    .badge { border: 1px solid #94a3b8; color: #111110 !important; background: #f8fafc !important; }
   }
 </style>
 
-<div class="no-print" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem;">
+<div class="page-head no-print">
+  <div>
+    <div class="eyebrow">Client Briefing</div>
+    <h2 style="margin: 0;">Daily <span class="under-mark">SOC Report</span></h2>
+  </div>
+</div>
+
+<div class="no-print" style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.15rem;">
   <form method="get" action="/reports/daily" class="filter-bar" style="margin-bottom: 0; flex: 1;">
     <div class="field-group">
       <label for="client_id">Client</label>
@@ -30,7 +37,7 @@
     </div>
     <div class="field-group">
       <label for="report_date">Date (Client TZ)</label>
-      <input id="report_date" name="report_date" type="date" value="{{ report_date_str }}" style="background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 5px; padding: 0.42rem 0.65rem;" />
+      <input id="report_date" name="report_date" type="date" value="{{ report_date_str }}" />
     </div>
     <button type="submit" class="btn btn-primary">Generate</button>
     {% if report %}
@@ -41,45 +48,46 @@
 </div>
 
 {% if report %}
-<div class="card">
-  <h2 style="margin: 0 0 0.25rem;">Daily SOC Report &mdash; {{ report.client_name }}</h2>
+<div class="card card-featured">
+  <div class="eyebrow">Executive Summary</div>
+  <h2 style="margin: 0 0 0.35rem;">Daily SOC Report &mdash; {{ report.client_name }}</h2>
   <div style="color: var(--muted); font-size: 0.88rem;">
-    Report Date: <strong>{{ report.report_date.isoformat() }}</strong> ({{ report.client_timezone }}) &middot;
-    Events on Date: <strong>{{ report.total_events }}</strong> &middot;
-    Alerts / Cases: <strong>{{ report.total_alerts }}</strong> &middot;
-    Generated: {{ report.generated_at }}
+    Report Date: <strong style="color: var(--ink);">{{ report.report_date.isoformat() }}</strong> ({{ report.client_timezone }}) &middot;
+    Events on Date: <strong style="color: var(--ink);">{{ report.total_events }}</strong> &middot;
+    Alerts / Cases: <strong style="color: var(--ink);">{{ report.total_alerts }}</strong> &middot;
+    Generated: <span class="f-mono" style="font-size: 0.78rem;">{{ report.generated_at }}</span>
   </div>
 </div>
 
 <div class="grid-kpis" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));">
   <div class="card" style="margin-bottom: 0;">
-    <h4 style="margin: 0 0 0.5rem;">Alerts by Severity</h4>
+    <h4 style="margin: 0 0 0.6rem;">Alerts by Severity</h4>
     <table>
       <tbody>
         {% for sev, count in report.alerts_by_severity.items() %}
-        <tr><td><span class="badge sev-{{ sev }}">{{ sev }}</span></td><td><strong>{{ count }}</strong></td></tr>
+        <tr><td><span class="badge sev-{{ sev }}">{{ sev }}</span></td><td class="f-mono"><strong>{{ count }}</strong></td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 
   <div class="card" style="margin-bottom: 0;">
-    <h4 style="margin: 0 0 0.5rem;">Cases by Verdict</h4>
+    <h4 style="margin: 0 0 0.6rem;">Cases by Verdict</h4>
     <table>
       <tbody>
         {% for v, count in report.cases_by_verdict.items() %}
-        <tr><td>{{ v }}</td><td><strong>{{ count }}</strong></td></tr>
+        <tr><td class="f-mono" style="font-size: 0.8rem;">{{ v }}</td><td class="f-mono"><strong>{{ count }}</strong></td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
 
   <div class="card" style="margin-bottom: 0;">
-    <h4 style="margin: 0 0 0.5rem;">Open vs Closed</h4>
+    <h4 style="margin: 0 0 0.6rem;">Open vs Closed</h4>
     <table>
       <tbody>
         {% for st, count in report.cases_by_status.items() %}
-        <tr><td><span class="badge status-{{ st }}">{{ st }}</span></td><td><strong>{{ count }}</strong></td></tr>
+        <tr><td><span class="badge status-{{ st }}">{{ st }}</span></td><td class="f-mono"><strong>{{ count }}</strong></td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -87,7 +95,8 @@
 </div>
 
 <div class="card" style="margin-top: 1.25rem;">
-  <h3 style="margin-top: 0;">Items Needing Attention ({{ report.attention_items|length }})</h3>
+  <div class="eyebrow">Priority Queue</div>
+  <h3 style="margin: 0 0 0.85rem;">Items Needing Attention ({{ report.attention_items|length }})</h3>
   {% if report.attention_items %}
   <table>
     <thead>
@@ -104,7 +113,7 @@
     <tbody>
       {% for item in report.attention_items %}
       <tr>
-        <td><a href="/cases/{{ item.case_id }}">#{{ item.case_id }}</a></td>
+        <td><a href="/cases/{{ item.case_id }}"><strong>#{{ item.case_id }}</strong></a></td>
         <td><span class="badge sev-{{ item.severity }}">{{ item.severity }}</span></td>
         <td><code>{{ item.rule_id }}</code></td>
         <td><code>{{ item.entity }}</code></td>
@@ -128,7 +137,7 @@
       <thead><tr><th>Source IP</th><th>Event Count</th></tr></thead>
       <tbody>
         {% for ip, cnt in report.top_ips %}
-        <tr><td><code>{{ ip }}</code></td><td>{{ cnt }}</td></tr>
+        <tr><td><code>{{ ip }}</code></td><td class="f-mono">{{ cnt }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -144,7 +153,7 @@
       <thead><tr><th>Host</th><th>Event Count</th></tr></thead>
       <tbody>
         {% for host, cnt in report.top_hosts %}
-        <tr><td><code>{{ host }}</code></td><td>{{ cnt }}</td></tr>
+        <tr><td><code>{{ host }}</code></td><td class="f-mono">{{ cnt }}</td></tr>
         {% endfor %}
       </tbody>
     </table>
@@ -170,11 +179,11 @@
     <tbody>
       {% for ov in report.overrides %}
       <tr>
-        <td><a href="/cases/{{ ov.case_id }}">#{{ ov.case_id }}</a></td>
+        <td><a href="/cases/{{ ov.case_id }}"><strong>#{{ ov.case_id }}</strong></a></td>
         <td>{{ ov.actor }}</td>
         <td><code>{{ ov.old_value }}</code> &rarr; <code>{{ ov.new_value }}</code></td>
         <td>{{ ov.reason }}</td>
-        <td>{{ ov.ts }}</td>
+        <td class="f-mono" style="font-size: 0.78rem;">{{ ov.ts }}</td>
       </tr>
       {% endfor %}
     </tbody>

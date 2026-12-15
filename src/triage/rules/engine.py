@@ -1,4 +1,7 @@
-"""Deterministic rule evaluation engine emitting deduplicated Alerts and queued Cases."""
+"""Rule evaluation engine that scans normalized events and opens Alerts and Cases.
+
+Each candidate alert gets a unique fingerprint so re-running rules never creates duplicates.
+"""
 
 from __future__ import annotations
 
@@ -50,6 +53,7 @@ def _matches_matcher(
     ev: EventRow,
     matcher: EventMatcher | SequenceFollowup,
 ) -> bool:
+    """Check whether one event satisfies all filters in a rule matcher."""
     allowed_types = list(matcher.event_types)
     if matcher.event_type:
         allowed_types.append(matcher.event_type)
@@ -97,6 +101,7 @@ def _matches_matcher(
 
 
 def _group_key(ev: EventRow, group_by: list[str]) -> tuple[Any, ...] | None:
+    """Build correlation key (e.g. client + src_ip) for grouping related events together."""
     parts: list[Any] = []
     for key in group_by:
         if key == "client_id":
@@ -149,6 +154,7 @@ class CandidateAlert:
 
 
 def _eval_single(rule: RuleSpec, events: list[EventRow]) -> list[CandidateAlert]:
+    """Single-event rule: raise an alert for every matching event."""
     assert rule.selection is not None
     candidates: list[CandidateAlert] = []
     for ev in events:
@@ -169,6 +175,7 @@ def _eval_single(rule: RuleSpec, events: list[EventRow]) -> list[CandidateAlert]
 
 
 def _eval_threshold(rule: RuleSpec, events: list[EventRow]) -> list[CandidateAlert]:
+    """Threshold rule: fire when at least N matching events occur within window_seconds."""
     assert rule.selection is not None
     sel = rule.selection
     window = timedelta(seconds=sel.window_seconds)
@@ -176,6 +183,7 @@ def _eval_threshold(rule: RuleSpec, events: list[EventRow]) -> list[CandidateAle
     candidates: list[CandidateAlert] = []
     cooldown_until: dict[tuple[Any, ...], datetime] = {}
 
+    # Optional exclusion (skip 'failed_login_spike' if the user succeeded soon after).
     followup_by_key: dict[tuple[Any, ...], list[datetime]] = defaultdict(list)
     if rule.exclude_if_followup is not None:
         for ev in events:
@@ -225,6 +233,7 @@ def _eval_threshold(rule: RuleSpec, events: list[EventRow]) -> list[CandidateAle
 
 
 def _eval_sequence(rule: RuleSpec, events: list[EventRow]) -> list[CandidateAlert]:
+    """Sequence rule: fire when 'first' happens N+ times followed by 'then' within window."""
     assert rule.first is not None and rule.then is not None
     first_m = rule.first
     then_m = rule.then
@@ -280,7 +289,7 @@ def _eval_sequence(rule: RuleSpec, events: list[EventRow]) -> list[CandidateAler
 
 
 def evaluate_rules(session: Session, rules_dir: Path) -> RuleEvalResult:
-    """Evaluate all rules in `rules_dir` against stored events idempotently."""
+    """Run all YAML rules on stored events and create Alerts + queued Cases for new hits."""
     rules = load_rules(rules_dir)
     result = RuleEvalResult(rules_loaded=len(rules))
     if not rules:

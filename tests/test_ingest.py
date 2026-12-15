@@ -1,4 +1,4 @@
-"""Phase 1.3 tests for Linux/Windows parsers, year rollover, timezone handling, and idempotency."""
+"""Tests for Linux/Windows parsers, year rollover, timezone handling, and idempotency."""
 
 from __future__ import annotations
 

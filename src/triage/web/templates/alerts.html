@@ -1,9 +1,15 @@
 {% extends "base.html" %}
 {% block title %}Alert & Case Queue — SOC Triage Console{% endblock %}
 {% block content %}
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-  <h2 style="margin: 0;">Alert &amp; Case Queue</h2>
-  <a href="/reports/daily" class="btn">Daily Client Report</a>
+<div class="page-head">
+  <div>
+    <div class="eyebrow">Triage Operations</div>
+    <h2 style="margin: 0;">Alert &amp; <span class="under-mark">Case Queue</span></h2>
+  </div>
+  <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+    <a href="/ingest" class="btn">Upload Logs</a>
+    <a href="/reports/daily" class="btn btn-primary">Daily Client Report &rarr;</a>
+  </div>
 </div>
 
 <div class="grid-kpis">
@@ -15,13 +21,13 @@
     <div class="kpi-label">Open / Active</div>
     <div class="kpi-value">{{ kpis.open }}</div>
   </div>
-  <div class="kpi">
+  <div class="kpi kpi-accent">
     <div class="kpi-label">Untriaged (Needs Attention)</div>
     <div class="kpi-value" style="color: {% if kpis.untriaged > 0 %}var(--medium){% else %}var(--text){% endif %};">{{ kpis.untriaged }}</div>
   </div>
-  <div class="kpi">
+  <div class="kpi kpi-accent">
     <div class="kpi-label">Critical / High Alerts</div>
-    <div class="kpi-value" style="color: var(--high);">{{ kpis.high_crit }}</div>
+    <div class="kpi-value" style="color: var(--critical);">{{ kpis.high_crit }}</div>
   </div>
 </div>
 
@@ -121,7 +127,7 @@
       <td>
         {% if row.agent_verdict %}
         <span class="badge verdict-{{ row.agent_verdict }}">{{ row.agent_verdict }}</span>
-        <span style="color: var(--muted); font-size: 0.78rem;">{{ row.agent_confidence }}</span>
+        <span class="f-mono" style="color: var(--muted); font-size: 0.74rem; margin-left: 0.25rem;">{{ row.agent_confidence }}</span>
         {% else %}
         <span style="color: var(--muted);">-</span>
         {% endif %}
@@ -135,7 +141,7 @@
       </td>
       <td><span class="badge status-{{ row.case_status }}">{{ row.case_status }}</span></td>
       <td>{{ row.assignee }}</td>
-      <td style="white-space: nowrap;">{{ row.window_end }}</td>
+      <td class="f-mono" style="white-space: nowrap; font-size: 0.78rem; color: var(--muted);">{{ row.window_end }}</td>
     </tr>
     {% endfor %}
   </tbody>

@@ -1,4 +1,8 @@
-"""Pydantic output schema and server-side citation verification for the triage agent."""
+"""Output format check and citation verifier for the AI agent's final JSON answer.
+
+Every event_id cited by the model is checked against the IDs actually returned by
+tools during that run; any guessed or made-up ID is stripped and flagged.
+"""
 
 from __future__ import annotations
 
@@ -57,7 +61,7 @@ def validate_and_strip_citations(
     output: AgentTriageOutput,
     allowed_event_ids: set[int],
 ) -> tuple[AgentTriageOutput, list[int]]:
-    """Strip any cited event_id not returned by a tool call and return flagged IDs."""
+    """Keep only event_ids seen in tool results; return any invalid IDs separately."""
     invalid_ids: list[int] = []
     cleaned_timeline: list[TimelineEntry] = []
 

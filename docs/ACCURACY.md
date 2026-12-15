@@ -42,7 +42,7 @@
 python eval/run_eval.py --runs 3 --base-url http://127.0.0.1:11434/v1
 ```
 
-## Phase 5.1 Prompt & Tool Tuning Log
+## Prompt & Tool Tuning Log
 
 | Change | Rationale | Observed Effect |
 | --- | --- | --- |
@@ -51,6 +51,6 @@ python eval/run_eval.py --runs 3 --base-url http://127.0.0.1:11434/v1
 
 ## Honest Limitations & Error Analysis Notes
 
-- **Live Model Evaluation Pending:** Docker Desktop (`dockerDesktopLinuxEngine`) was not running during the Day 4/Day 5 checks on this host, so live Ollama inference numbers (`Verdict Accuracy`, `Malicious Recall`, `False-Positive Rate`, `Citation Validity`, tokens, latency) have not yet been collected and are intentionally left as `Pending live LLM run` rather than extrapolated.
+- **Live Model Evaluation Pending:** Docker Desktop (`dockerDesktopLinuxEngine`) was not running during offline checks on this host, so live Ollama inference numbers (`Verdict Accuracy`, `Malicious Recall`, `False-Positive Rate`, `Citation Validity`, tokens, latency) have not yet been collected and are intentionally left as `Pending live LLM run` rather than extrapolated.
 - **Linux Process Tree Limitation:** Linux `auth.log` and `syslog` sources do not emit full parent/child PID chains; `process_tree` explicitly surfaces this limitation for Linux hosts.
 

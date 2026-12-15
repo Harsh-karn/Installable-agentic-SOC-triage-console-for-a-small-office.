@@ -1,4 +1,8 @@
-"""SQLAlchemy 2 declarative models portable across PostgreSQL and SQLite."""
+"""Database tables for the SOC triage app.
+
+Uses standard SQLAlchemy types (no Postgres-only JSONB/arrays) so both
+PostgreSQL in Docker and SQLite in local tests share the exact same schema.
+"""
 
 from __future__ import annotations
 
@@ -26,7 +30,7 @@ def utcnow() -> datetime:
 
 
 class UTCDateTime(TypeDecorator[datetime]):
-    """Ensure datetimes are persisted in UTC and always returned timezone-aware."""
+    """Store every timestamp in UTC and always return a timezone-aware datetime."""
 
     impl = DateTime(timezone=True)
     cache_ok = True
@@ -51,6 +55,8 @@ class Base(DeclarativeBase):
 
 
 class Client(Base):
+    """A small-office client whose logs and cases are tracked separately."""
+
     __tablename__ = "clients"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -64,6 +70,8 @@ class Client(Base):
 
 
 class Source(Base):
+    """One tracked log file (tracks file position so re-running ingestion skips old lines)."""
+
     __tablename__ = "sources"
     __table_args__ = (UniqueConstraint("client_id", "path", name="uq_sources_client_path"),)
 
@@ -87,6 +95,8 @@ class Source(Base):
 
 
 class Event(Base):
+    """Normalized log line. Unique (source_id, line_no) ensures no duplicate storage."""
+
     __tablename__ = "events"
     __table_args__ = (
         UniqueConstraint("source_id", "line_no", name="uq_events_source_line"),
@@ -118,6 +128,8 @@ class Event(Base):
 
 
 class Alert(Base):
+    """Detection raised by a rule. Unique fingerprint stops duplicate alerts for the same event."""
+
     __tablename__ = "alerts"
     __table_args__ = (
         Index("ix_alerts_rule_id", "rule_id"),
@@ -140,6 +152,8 @@ class Alert(Base):
 
 
 class User(Base):
+    """Analyst or admin account for the web console."""
+
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -150,6 +164,8 @@ class User(Base):
 
 
 class Case(Base):
+    """Analyst work item created for each alert (holds AI verdict, timeline, and human review)."""
+
     __tablename__ = "cases"
     __table_args__ = (
         Index("ix_cases_status", "status"),
@@ -197,6 +213,8 @@ class Case(Base):
 
 
 class CaseHistory(Base):
+    """Append-only audit trail recording every status, assignment, and verdict change."""
+
     __tablename__ = "case_history"
     __table_args__ = (Index("ix_case_history_case_id", "case_id"),)
 
@@ -217,6 +235,8 @@ class CaseHistory(Base):
 
 
 class Comment(Base):
+    """Free-text investigation note added by an analyst on a case."""
+
     __tablename__ = "comments"
     __table_args__ = (Index("ix_comments_case_id", "case_id"),)
 
@@ -231,6 +251,8 @@ class Comment(Base):
 
 
 class AgentRun(Base):
+    """Summary of one AI triage attempt (model, token usage, total time, success or error)."""
+
     __tablename__ = "agent_runs"
     __table_args__ = (Index("ix_agent_runs_case_id", "case_id"),)
 
@@ -252,6 +274,8 @@ class AgentRun(Base):
 
 
 class AgentStep(Base):
+    """One step inside an AgentRun (system/user prompt, tool call, tool result, or AI reply)."""
+
     __tablename__ = "agent_steps"
     __table_args__ = (Index("ix_agent_steps_run_id", "run_id"),)
 
@@ -271,6 +295,8 @@ class AgentStep(Base):
 
 
 class IpReputation(Base):
+    """Local threat-intel lookup table loaded from CSV (bad IPs and internal office ranges)."""
+
     __tablename__ = "ip_reputation"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

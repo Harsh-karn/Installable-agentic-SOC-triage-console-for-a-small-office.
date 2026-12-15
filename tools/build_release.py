@@ -1,4 +1,4 @@
-"""Build versioned release zip archive and SHA-256 checksum."""
+"""Builds the clean release zip and SHA-256 checksum (skips .env, config.yaml, DB files)."""
 
 from __future__ import annotations
 
@@ -37,6 +37,7 @@ class ReleaseArtifact:
 
 
 def _collect_release_files(root: Path) -> list[Path]:
+    """Use git tracked files when inside a git repo so untracked secrets/artifacts stay out."""
     if (root / ".git").exists():
         proc = subprocess.run(
             ["git", "ls-files", "-z"],

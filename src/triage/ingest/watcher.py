@@ -1,11 +1,15 @@
-"""Idempotent offset-tracked log file and directory ingestion."""
+"""Log file and directory loader.
+
+Tracks each file's inode and byte offset in the `sources` table so re-running
+ingestion only parses newly appended lines and never creates duplicate events.
+"""
 
 from __future__ import annotations
 
 import csv
 import json
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -149,14 +153,17 @@ def ingest_file(
     inode = int(stat.st_ino) if stat.st_ino else None
     file_size = int(stat.st_size)
 
+    # Reset to byte 0 if the log file was rotated (new inode) or truncated (smaller size).
     if (source.inode is not None and inode is not None and source.inode != inode) or (
         file_size < source.byte_offset
     ):
         source.byte_offset = 0
 
+    # Nothing new appended since last run.
     if file_size == source.byte_offset and (source.inode is None or source.inode == inode):
         return result
 
+    # Read only newly appended bytes from the last saved offset.
     with file_path.open("rb") as fh:
         fh.seek(source.byte_offset)
         chunk = fh.read()
@@ -225,7 +232,7 @@ def ingest_file(
             )
         else:
             parsed = NormalizedEvent(
-                ts_utc=fallback_ts or datetime.now().astimezone(),
+                ts_utc=fallback_ts or datetime.now(UTC),
                 host=source.host,
                 event_type="unknown",
                 raw_line=line_text,
@@ -302,7 +309,7 @@ def ingest_directory(
     *,
     default_year: int = 2026,
 ) -> DirectoryIngestSummary:
-    """Ingest all client log sources from `base_dir` (never reads labels.json)."""
+    """Ingest all client log sources from a folder (ignores labels.json ground truth)."""
     summary = DirectoryIngestSummary()
     spec = _discover_clients_spec(base_dir)
 

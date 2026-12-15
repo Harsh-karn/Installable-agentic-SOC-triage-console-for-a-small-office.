@@ -1,4 +1,4 @@
-"""Bounded agent investigation loop with timeouts, JSON retry, and citation verification."""
+"""Main AI investigation loop with tool-call limits, timeouts, retry, and citation checks."""
 
 from __future__ import annotations
 
@@ -62,7 +62,7 @@ def run_triage_agent(
     llm_cfg: LLMConfig | None = None,
     agent_cfg: AgentConfig | None = None,
 ) -> AgentLoopResult:
-    """Run the bounded tool-calling triage loop and validate output & citations."""
+    """Let the LLM investigate an alert step-by-step with read-only tools, then verify output."""
     lcfg = llm_cfg or LLMConfig()
     acfg = agent_cfg or AgentConfig()
     run_start = time.perf_counter()
@@ -84,6 +84,7 @@ def run_triage_agent(
     final_raw_text: str | None = None
 
     try:
+        # Step 1: Loop up to max_tool_calls turns while the model keeps requesting tools.
         while total_tool_calls < lcfg.max_tool_calls:
             rem = _remaining_budget(run_start, lcfg.run_timeout_seconds)
             if rem <= 0:
@@ -181,7 +182,7 @@ def run_triage_agent(
                     )
                 )
 
-        # Force a final turn without tools if loop exited via tool-call limit
+        # Step 2: If the model used all tool calls without answering, ask for final JSON now.
         if final_raw_text is None:
             rem = _remaining_budget(run_start, lcfg.run_timeout_seconds)
             if rem <= 0:
@@ -212,7 +213,7 @@ def run_triage_agent(
                 )
             )
 
-        # Parse & validate final JSON; retry once on invalid JSON/schema
+        # Step 3: Parse JSON; if broken, give the model one chance to fix formatting.
         parsed_output: AgentTriageOutput | None = None
         try:
             parsed_output = parse_agent_output(final_raw_text)
@@ -251,6 +252,7 @@ def run_triage_agent(
             )
             parsed_output = parse_agent_output(retry_resp.content)
 
+        # Step 4: Drop any cited event_id that never came from a real tool call.
         sanitized, invalid_citations = validate_and_strip_citations(
             parsed_output, allowed_event_ids
         )
