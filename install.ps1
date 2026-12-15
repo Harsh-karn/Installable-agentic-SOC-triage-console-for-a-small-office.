@@ -17,9 +17,20 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+docker info *> $null
+if ($LASTEXITCODE -ne 0) {
+    Write-Error "Docker daemon is not running. Please start Docker Desktop and re-run .\install.ps1."
+    exit 1
+}
+
 function New-RandomHex([int]$NumBytes = 24) {
     $bytes = New-Object byte[] $NumBytes
-    [System.Security.Cryptography.RandomNumberGenerator]::Fill($bytes)
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try {
+        $rng.GetBytes($bytes)
+    } finally {
+        $rng.Dispose()
+    }
     return ($bytes | ForEach-Object { $_.ToString("x2") }) -join ""
 }
 
@@ -38,7 +49,7 @@ if (-not (Test-Path ".env")) {
     $sessionSec = New-RandomHex 24
     $adminPw = (New-RandomHex 12).Substring(0, 16)
 
-    @"
+    $envContent = @"
 APP_PORT=8000
 POSTGRES_USER=triage
 POSTGRES_PASSWORD=$pgPw
@@ -51,7 +62,10 @@ LOAD_SAMPLE=$loadSampleVal
 LLM_BASE_URL=http://ollama:11434/v1
 LLM_MODEL=qwen2.5:3b
 LLM_API_KEY=ollama
-"@ | Set-Content -Path ".env" -Encoding UTF8
+"@
+    $utf8NoBom = New-Object System.Text.UTF8Encoding $false
+    $envPath = Join-Path (Get-Location).Path ".env"
+    [System.IO.File]::WriteAllText($envPath, ($envContent -replace "`r`n", "`n") + "`n", $utf8NoBom)
     Write-Host "Generated .env with random database, session, and admin secrets."
 }
 
@@ -76,24 +90,23 @@ $healthUrl = "http://127.0.0.1:$appPort/api/healthz"
 
 Write-Host "Waiting for web console health check at $healthUrl..."
 $ready = $false
-$http = [System.Net.Http.HttpClient]::new()
-$http.Timeout = [TimeSpan]::FromSeconds(3)
-try {
-    for ($i = 0; $i -lt 60; $i++) {
-        try {
-            $resp = $http.GetAsync($healthUrl).GetAwaiter().GetResult()
-            if ($resp.IsSuccessStatusCode) {
-                $ready = $true
-                break
-            }
-        } catch {
-            Start-Sleep -Seconds 2
-            continue
+for ($i = 0; $i -lt 60; $i++) {
+    try {
+        $req = [System.Net.HttpWebRequest]::Create($healthUrl)
+        $req.Timeout = 3000
+        $req.Method = "GET"
+        $resp = $req.GetResponse()
+        $statusCode = [int]$resp.StatusCode
+        $resp.Close()
+        if ($statusCode -ge 200 -and $statusCode -lt 300) {
+            $ready = $true
+            break
         }
+    } catch {
         Start-Sleep -Seconds 2
+        continue
     }
-} finally {
-    $http.Dispose()
+    Start-Sleep -Seconds 2
 }
 
 if (-not $ready) {
