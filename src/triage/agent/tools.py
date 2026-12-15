@@ -548,7 +548,8 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
             "name": "process_tree",
             "description": (
                 "Reconstruct ancestor and child process relationships from Windows 4688 "
-                "events on a host around a timestamp for a given PID."
+                "(windows_process_create) events for a real OS PID returned by search_logs. "
+                "Do NOT pass Windows EventIDs (4624, 4720, 4732, 1102)."
             ),
             "parameters": {
                 "type": "object",

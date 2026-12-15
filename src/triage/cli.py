@@ -19,7 +19,7 @@ from triage.agent.worker import process_pending_cases, retry_case_triage, triage
 from triage.config import get_settings
 from triage.db import create_db_engine, create_session_factory, session_scope
 from triage.ingest.watcher import ingest_directory
-from triage.models import Client
+from triage.models import AgentRun, Case, Client
 from triage.reports.daily import build_daily_report, render_standalone_report_html
 from triage.rules.engine import evaluate_rules
 from triage.web.auth import ensure_user
@@ -211,6 +211,35 @@ def cmd_pull_model(model_override: str | None = None) -> None:
                 print(f"  [{model_name}] {status}")
                 last_status = status
     print(f"Model '{model_name}' is ready.")
+
+    # Re-queue cases that entered fallback only because the model had not finished pulling yet.
+    try:
+        engine = create_db_engine(settings.effective_database_url, echo=False)
+        factory = create_session_factory(engine)
+        requeued = 0
+        with session_scope(factory) as session:
+            untriaged_cases = session.scalars(
+                select(Case).where(Case.triage_state == "untriaged")
+            ).all()
+            for case in untriaged_cases:
+                latest_run = session.scalar(
+                    select(AgentRun)
+                    .where(AgentRun.case_id == case.id)
+                    .order_by(AgentRun.id.desc())
+                    .limit(1)
+                )
+                if (
+                    latest_run is not None
+                    and latest_run.error
+                    and "not found, try pulling it first" in latest_run.error
+                    and retry_case_triage(session, case.id)
+                ):
+                    requeued += 1
+        engine.dispose()
+        if requeued:
+            print(f"Re-queued {requeued} case(s) waiting on initial model download.")
+    except Exception:
+        pass
 
 
 def main() -> None:

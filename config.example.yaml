@@ -16,8 +16,8 @@ database:
 llm:
   base_url: "http://ollama:11434/v1"
   model: "qwen2.5:3b"
-  call_timeout_seconds: 60
-  run_timeout_seconds: 240
+  call_timeout_seconds: 120
+  run_timeout_seconds: 360
   max_tool_calls: 8
   temperature: 0.1
 

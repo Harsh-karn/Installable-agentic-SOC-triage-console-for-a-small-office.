@@ -225,8 +225,10 @@ def run_triage_agent(
 
             repair_prompt = (
                 f"Your previous response was invalid ({first_err}). "
-                "Reply with ONLY a valid JSON object matching the schema "
-                "(verdict, confidence, summary, timeline, suggested_next_steps)."
+                "Reply with ONLY a valid JSON object (no prose or markdown) with keys: "
+                "verdict ('malicious'|'suspicious'|'benign'), confidence (0.0-1.0), summary, "
+                "timeline (non-empty list of {ts, text, evidence: [<event_id from logs>]}), "
+                "and suggested_next_steps."
             )
             messages.append({"role": "assistant", "content": final_raw_text or ""})
             messages.append({"role": "user", "content": repair_prompt})

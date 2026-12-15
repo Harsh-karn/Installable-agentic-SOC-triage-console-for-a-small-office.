@@ -125,6 +125,7 @@ def triage_case(
 
         alert_context = {
             "case_id": case.id,
+            "client_id": client.id,
             "client_name": client.name,
             "client_timezone": client.timezone,
             "rule_id": alert.rule_id,
