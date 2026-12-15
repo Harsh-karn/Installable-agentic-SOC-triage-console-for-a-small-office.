@@ -152,12 +152,13 @@ def test_case_workflow_csrf_and_history_audit_trail(tmp_path: Path) -> None:
     )
     assert r_accept.status_code == 303
 
-    # 4. Override without reason -> rejected (400)
+    # 4. Override without reason -> rejected (400) with friendly HTML banner
     r_override_bad = client.post(
         f"/cases/{case_id}/override",
         data={"verdict": "benign", "reason": "   ", "csrf_token": csrf},
     )
     assert r_override_bad.status_code == 400
+    assert "Action rejected:" in r_override_bad.text
 
     # 5. Override with reason -> succeeds
     r_override = client.post(

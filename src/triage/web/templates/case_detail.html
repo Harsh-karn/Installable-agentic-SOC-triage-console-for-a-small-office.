@@ -22,6 +22,12 @@
   </div>
 </div>
 
+{% if error %}
+<div class="alert-banner banner-err">
+  <strong>Action rejected:</strong> {{ error }}
+</div>
+{% endif %}
+
 {% if case.triage_state == "untriaged" %}
 <div class="alert-banner banner-warn" style="display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
   <div>

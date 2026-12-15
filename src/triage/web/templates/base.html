@@ -12,10 +12,10 @@
     <h1>SOC Triage Console</h1>
     <nav>
       {% if current_user %}
-      <a href="/alerts">Queue</a>
-      <a href="/ingest">Upload Logs</a>
-      <a href="/health">Health</a>
-      <a href="/reports/daily">Daily Report</a>
+      <a href="/alerts" {% if request.url.path.startswith("/alerts") or request.url.path.startswith("/cases") %}style="color: var(--accent);"{% endif %}>Queue</a>
+      <a href="/ingest" {% if request.url.path.startswith("/ingest") %}style="color: var(--accent);"{% endif %}>Upload Logs</a>
+      <a href="/health" {% if request.url.path.startswith("/health") %}style="color: var(--accent);"{% endif %}>Health</a>
+      <a href="/reports/daily" {% if request.url.path.startswith("/reports") %}style="color: var(--accent);"{% endif %}>Daily Report</a>
       <span style="color: var(--muted); font-size: 0.85rem;">{{ current_user.username }} ({{ current_user.role }})</span>
       <form method="post" action="/logout" style="margin: 0;">
         <button type="submit" class="btn btn-sm">Sign out</button>

@@ -79,8 +79,12 @@ def build_alert_prompt(
         "<UNTRUSTED_LOG_DATA>\n"
         f"{json.dumps(context, indent=2)}\n"
         "</UNTRUSTED_LOG_DATA>\n"
-        "Start by calling `search_logs` around `window_start_utc` / `window_end_utc` and "
-        "`ip_reputation` for any external or internal IPs involved."
+        "Investigation steps:\n"
+        "1. Call `search_logs` around `window_start_utc` / `window_end_utc` and check `local_time` "
+        "to distinguish business-hours admin/user activity from off-hours activity.\n"
+        "2. Call `ip_reputation` for any IPs involved (note private/RFC1918 vs known-bad).\n"
+        "3. For Windows process creation (`4688`) alerts, call `process_tree` with the `pid` "
+        "from `search_logs` to verify parent/child processes."
     )
 
 
